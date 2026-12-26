@@ -577,17 +577,16 @@ a.logo:hover {
 </div>
 
 <script>
-// ========================================================================= //
-// НАСТРОЙКА ПРЯМОЙ ОТПРАВКИ БЕЗ СТОРОННИХ СЕРВИСОВ (TELEGRAM / WHATSAPP / EMAIL)
-// ========================================================================= //
-const TG_BOT_TOKEN = "9073579153:AAEiYlF73bs1mYr-QUf1n6cZBko65hWW2zw"; 
-const OWNER_TG_CHAT_ID = "6365328388"; // Ваш Telegram ID (копия лида для контроля)
-const AGENT_TG_CHAT_ID = ""; // Telegram ID турецкого агента-партнера (или общей группы)
-  
-const AGENT_TELEGRAM_USERNAME = ""; // Ник агента без @ (например: alanya_partner)
-const AGENT_WHATSAPP_PHONE = "";    // Телефон агента в международном формате без + (например: 905321112233)
-const AGENT_EMAIL = "";             // Email агента (например: info@alanya-estate.tr)
-// ========================================================================= //
+// =========================================================================
+// ОТПРАВКА ЗАЯВОК: через Cloudflare Worker (токен бота хранится в Cloudflare)
+// =========================================================================
+const WORKER_URL = "https://purple-ravalora-alanya-tg-leadin-c3cc.ramodom-realestate.workers.dev";
+
+// Прямые контакты агента для кнопок быстрой передачи (необязательно)
+const AGENT_TELEGRAM_USERNAME = ""; // ник без @ (например: alanya_partner)
+const AGENT_WHATSAPP_PHONE = "";    // международный формат без + (например: 905321112233)
+const AGENT_EMAIL = "";             // например: info@alanya-estate.tr
+// =========================================================================
 
 const i18n = {
   ru: {
@@ -631,6 +630,7 @@ const i18n = {
     btn_lead: "Получить точный расчет",
     btn_sending: "Отправка...",
     lead_ok: "Заявка принята! Мы подготовим детальный расчет по вашему объекту.",
+    lead_err: "Не удалось отправить заявку. Попробуйте ещё раз.",
     fwd_hint: "Ускорить ответ — переслать карточку расчета в удобный канал:",
     btn_reset: "← Изменить параметры объекта",
     footer: "Предварительная оценка на основе рыночных индикаторов Аланьи (Турция). Не является официальной банковской экспертизой (SPK).",
@@ -679,6 +679,7 @@ const i18n = {
     btn_lead: "Kesin Fiyat Analizi Al",
     btn_sending: "Gönderiliyor...",
     lead_ok: "Talebiniz alındı! Mülkünüz için detaylı analiz hazırlanıyor.",
+    lead_err: "Talep gönderilemedi. Lütfen tekrar deneyin.",
     fwd_hint: "Hızlı yanıt için hesaplama kartını doğrudan iletin:",
     btn_reset: "← Mülk bilgilerini değiştir",
     footer: "Alanya piyasa göstergelerine dayalı ön değerlemedir. Resmi SPK ekspertiz raporu yerine geçmez.",
@@ -727,6 +728,7 @@ const i18n = {
     btn_lead: "Get Exact Valuation",
     btn_sending: "Sending...",
     lead_ok: "Request received! A detailed breakdown for your property is being prepared.",
+    lead_err: "Could not send your request. Please try again.",
     fwd_hint: "Speed up reply — forward valuation card via:",
     btn_reset: "← Edit property details",
     footer: "Indicative valuation based on Alanya market benchmarks. Not an official SPK bank appraisal.",
@@ -802,7 +804,7 @@ function calculate(e) {
   const lowSale = midSale * 0.94;
   const highSale = midSale * 1.06;
 
-  // Доходность аренды: при наличии лицензии по закону №7464 выше (~8.2%), при долгосрочной ~5.8%
+  // Доходность: с лицензией (закон №7464) ~8.2%, долгосрочная ~5.8%
   let baseYield = rentLic ? 0.082 : 0.058;
   if (cond === 'old') baseYield -= 0.008;
   if (sea) baseYield += 0.006;
@@ -834,6 +836,8 @@ function calculate(e) {
 
   lastCalcData = {
     lead_id: 'TR-ALY-' + Math.floor(100000 + Math.random() * 900000),
+    city: 'Аланья, Турция',
+    flag: '🇹🇷',
     goal: currentMode === 'sale' ? 'Продажа (Sale)' : 'Аренда (Rent)',
     language: currentLang.toUpperCase(),
     zone: zoneEl.options[zoneEl.selectedIndex].text,
@@ -855,14 +859,14 @@ function calculate(e) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-async function sendToTelegram(chatId, text) {
-  if (!TG_BOT_TOKEN || !chatId) return;
-  const url = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`;
-  await fetch(url, {
+async function sendLeadToWorker(payload) {
+  const res = await fetch(WORKER_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: 'HTML' })
+    body: JSON.stringify(payload)
   });
+  const data = await res.json().catch(() => ({}));
+  return res.ok && data.ok === true;
 }
 
 async function submitLead(e) {
@@ -888,30 +892,22 @@ async function submitLead(e) {
   ];
   const plainText = plainLines.join('\n');
 
+  // 1. Отправка в Telegram через Cloudflare Worker
+  let sent = false;
   try {
-    if (TG_BOT_TOKEN && (OWNER_TG_CHAT_ID || AGENT_TG_CHAT_ID)) {
-      const htmlMsg = [
-        `🇹🇷 <b>Новый лид: Аланья (${lastCalcData.lead_id})</b>`,
-        `🎯 <b>Цель:</b> ${lastCalcData.goal} (${lastCalcData.language})`,
-        `👤 <b>Клиент:</b> ${name}`,
-        `📞 <b>Контакт:</b> <code>${contact}</code>`,
-        `📍 <b>Район:</b> ${lastCalcData.zone}`,
-        `🏢 <b>Объект:</b> ${lastCalcData.type}, ${lastCalcData.area_sqm} м²`,
-        `🏗 <b>Комплекс:</b> ${lastCalcData.condition}`,
-        `✨ <b>Опции:</b> ${lastCalcData.features}`,
-        `💰 <b>Оценка продажи:</b> ${lastCalcData.est_sale}`,
-        `📈 <b>Оценка аренды:</b> ${lastCalcData.est_rent}`
-      ].join('\n');
-
-      await Promise.all([
-        sendToTelegram(OWNER_TG_CHAT_ID, htmlMsg),
-        sendToTelegram(AGENT_TG_CHAT_ID, htmlMsg)
-      ]);
-    }
+    sent = await sendLeadToWorker({ ...lastCalcData, name, contact });
   } catch (err) {
-    console.error('Telegram API error:', err);
+    console.error('Worker error:', err);
   }
 
+  if (!sent) {
+    alert(i18n[currentLang]['lead_err']);
+    btn.disabled = false;
+    btn.textContent = i18n[currentLang]['btn_lead'];
+    return;
+  }
+
+  // 2. Прямые ссылки для Telegram, WhatsApp и Email
   const encodedText = encodeURIComponent(plainText);
   const encodedSubj = encodeURIComponent(`Lead Alanya (${lastCalcData.lead_id}) - ${lastCalcData.zone}`);
 
