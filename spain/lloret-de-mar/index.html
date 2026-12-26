@@ -578,20 +578,14 @@ a.logo:hover {
 
 <script>
 // =========================================================================
-// НАСТРОЙКА ПРЯМОЙ ОТПРАВКИ БЕЗ СТОРОННИХ СЕРВИСОВ (TELEGRAM / WHATSAPP / EMAIL)
+// ОТПРАВКА ЗАЯВОК: через Cloudflare Worker (токен бота хранится в Cloudflare)
 // =========================================================================
-// 1. АВТОМАТИЧЕСКАЯ ФОНОВАЯ ОТПРАВКА В TELEGRAM (бесплатно через официальный Telegram Bot API)
-// Создайте бота в @BotFather, вставьте токен и два Chat ID (ваш и агента-партнера).
-const TG_BOT_TOKEN = "9231744500:AAGHCtpDmubTqEh1829qt4xyTdRiiw2_nUI"; 
-const OWNER_TG_CHAT_ID = "6365328388"; // Ваш Telegram ID (копия лида для контроля)
-const AGENT_TG_CHAT_ID = ""; // Telegram ID агента-партнера (или ID вашей общей рабочей группы)
+const WORKER_URL = "https://valora-lead.ВАШ_АККАУНТ.workers.dev";
 
-// 2. ПРЯМЫЕ КОНТАКТЫ АГЕНТА ДЛЯ КНОПОК БЫСТРОЙ ПЕРЕДАЧИ В WHATSAPP / TELEGRAM / EMAIL
-// (Без сторонних платных шлюзов браузер не может тайно отправить WhatsApp/Email без клика,
-// поэтому после отправки заявки мы подставляем готовый текст с ID заявки в эти ссылки).
-const AGENT_TELEGRAM_USERNAME = ""; // Ник агента без @ (например: lloret_agent)
-const AGENT_WHATSAPP_PHONE = "";    // Телефон агента в международном формате без + (например: 34600112233)
-const AGENT_EMAIL = "";             // Email агента (например: info@agency-lloret.es)
+// Прямые контакты агента для кнопок быстрой передачи (необязательно)
+const AGENT_TELEGRAM_USERNAME = ""; // ник без @ (например: lloret_agent)
+const AGENT_WHATSAPP_PHONE = "";    // международный формат без + (например: 34600112233)
+const AGENT_EMAIL = "";             // например: info@agency-lloret.es
 // =========================================================================
 
 const i18n = {
@@ -635,6 +629,7 @@ const i18n = {
     btn_lead: "Получить точный расчет",
     btn_sending: "Отправка...",
     lead_ok: "Заявка принята! Мы подготовим детальный расчет по вашему объекту.",
+    lead_err: "Не удалось отправить заявку. Попробуйте ещё раз.",
     fwd_hint: "Ускорить ответ — переслать карточку расчета в удобный канал:",
     btn_reset: "← Изменить параметры объекта",
     footer: "Предварительная оценка на основе рыночных индикаторов Коста-Бравы (Льорет-де-Мар). Не является официальной банковской экспертизой.",
@@ -682,6 +677,7 @@ const i18n = {
     btn_lead: "Solicitar valoración exacta",
     btn_sending: "Enviando...",
     lead_ok: "¡Solicitud recibida! Prepararemos el análisis detallado de tu propiedad.",
+    lead_err: "No se pudo enviar la solicitud. Inténtalo de nuevo.",
     fwd_hint: "Acelerar respuesta — enviar ficha directamente por:",
     btn_reset: "← Modificar datos del inmueble",
     footer: "Valoración orientativa basada en indicadores de mercado de la Costa Brava (Lloret de Mar). No sustituye una tasación oficial.",
@@ -729,6 +725,7 @@ const i18n = {
     btn_lead: "Get Exact Valuation",
     btn_sending: "Sending...",
     lead_ok: "Request received! A detailed breakdown for your property is being prepared.",
+    lead_err: "Could not send your request. Please try again.",
     fwd_hint: "Speed up reply — forward valuation card via:",
     btn_reset: "← Edit property details",
     footer: "Indicative valuation based on Costa Brava (Lloret de Mar) market benchmarks. Not an official bank appraisal.",
@@ -855,14 +852,14 @@ function calculate(e) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-async function sendToTelegram(chatId, text) {
-  if (!TG_BOT_TOKEN || !chatId) return;
-  const url = `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`;
-  await fetch(url, {
+async function sendLeadToWorker(payload) {
+  const res = await fetch(WORKER_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: chatId, text: text, parse_mode: 'HTML' })
+    body: JSON.stringify(payload)
   });
+  const data = await res.json().catch(() => ({}));
+  return res.ok && data.ok === true;
 }
 
 async function submitLead(e) {
@@ -888,32 +885,31 @@ async function submitLead(e) {
   ];
   const plainText = plainLines.join('\n');
 
-  // 1. Автоматическая отправка в Telegram (Вам и Агенту без сторонних серверов)
+  // 1. Отправка в Telegram через Cloudflare Worker
+  // (поля продублированы под оба варианта названий в Worker)
+  let sent = false;
   try {
-    if (TG_BOT_TOKEN && (OWNER_TG_CHAT_ID || AGENT_TG_CHAT_ID)) {
-      const htmlMsg = [
-        `🏠 <b>Новый лид: Льорет-де-Мар (${lastCalcData.lead_id})</b>`,
-        `🎯 <b>Цель:</b> ${lastCalcData.goal} (${lastCalcData.language})`,
-        `👤 <b>Клиент:</b> ${name}`,
-        `📞 <b>Контакт:</b> <code>${contact}</code>`,
-        `📍 <b>Район:</b> ${lastCalcData.zone}`,
-        `🏢 <b>Объект:</b> ${lastCalcData.type}, ${lastCalcData.area_sqm} м²`,
-        `🛠 <b>Состояние:</b> ${lastCalcData.condition}`,
-        `✨ <b>Опции:</b> ${lastCalcData.features}`,
-        `💰 <b>Оценка продажи:</b> ${lastCalcData.est_sale}`,
-        `📈 <b>Оценка аренды:</b> ${lastCalcData.est_rent}`
-      ].join('\n');
-
-      await Promise.all([
-        sendToTelegram(OWNER_TG_CHAT_ID, htmlMsg),
-        sendToTelegram(AGENT_TG_CHAT_ID, htmlMsg)
-      ]);
-    }
+    sent = await sendLeadToWorker({
+      ...lastCalcData,
+      name,
+      contact,
+      district: lastCalcData.zone,
+      area: lastCalcData.area_sqm,
+      salePrice: lastCalcData.est_sale,
+      rentPrice: lastCalcData.est_rent
+    });
   } catch (err) {
-    console.error('Telegram API error:', err);
+    console.error('Worker error:', err);
   }
 
-  // 2. Формируем прямые ссылки для Telegram, WhatsApp и Email без внешних прокладок
+  if (!sent) {
+    alert(i18n[currentLang]['lead_err']);
+    btn.disabled = false;
+    btn.textContent = i18n[currentLang]['btn_lead'];
+    return;
+  }
+
+  // 2. Прямые ссылки для Telegram, WhatsApp и Email
   const encodedText = encodeURIComponent(plainText);
   const encodedSubj = encodeURIComponent(`Lead Lloret de Mar (${lastCalcData.lead_id}) - ${lastCalcData.zone}`);
 
@@ -924,7 +920,7 @@ async function submitLead(e) {
   let hasDirectLinks = false;
 
   if (AGENT_TELEGRAM_USERNAME) {
-    tgLink.href = `https://t.me/${AGENT_TELEGRAM_USERNAME.replace('@', 'Ramo_Bin_Yah')}?text=${encodedText}`;
+    tgLink.href = `https://t.me/${AGENT_TELEGRAM_USERNAME.replace('@', '')}?text=${encodedText}`;
     tgLink.classList.remove('hidden');
     hasDirectLinks = true;
   } else {
@@ -932,7 +928,7 @@ async function submitLead(e) {
   }
 
   if (AGENT_WHATSAPP_PHONE) {
-    waLink.href = `https://wa.me/${AGENT_WHATSAPP_PHONE.replace(/\D/g, '79852555119')}?text=${encodedText}`;
+    waLink.href = `https://wa.me/${AGENT_WHATSAPP_PHONE.replace(/\D/g, '')}?text=${encodedText}`;
     waLink.classList.remove('hidden');
     hasDirectLinks = true;
   } else {
