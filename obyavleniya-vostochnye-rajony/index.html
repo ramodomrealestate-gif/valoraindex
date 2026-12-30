@@ -339,6 +339,8 @@
 </footer>
 
 <script>
+  const API_URL = "https://valora-ads-api.ramodom-realestate.workers.dev";
+
   const DISTRICTS = ["Все районы", "Абанский район", "Тасеевский район", "Дзержинский район", "Канск и окрестности"];
   const CATEGORIES = [
     "Все рубрики", "Путешествия и рыбалка", "ЛПХ и продукты",
@@ -346,30 +348,91 @@
     "Недвижимость", "Авто и техника", "Работа", "Разное"
   ];
 
-  let selectedDistrict = "Все районы";
-  let selectedCategory = "Все рубрики";
-  let isModerator = false;
+  const CATEGORY_ICONS = {
+    "Путешествия и рыбалка": "🎣",
+    "ЛПХ и продукты": "🌾",
+    "Дрова, сено, уголь": "🪵",
+    "Трактор и услуги": "🚜",
+    "Попутчики и доставка": "🚗",
+    "Недвижимость": "🏡",
+    "Авто и техника": "⚙️",
+    "Работа": "💼",
+    "Разное": "📌"
+  };
 
-  let ads = JSON.parse(localStorage.getItem("vostok_ads_v2")) || [
+  // Демо-карточки (показываются только пока база D1 совсем пустая)
+  const DEMO_ADS = [
     {
-      id: 1, category: "Дрова, сено, уголь", district: "Абанский район", place: "п. Абан",
+      id: "demo-1", category: "Дрова, сено, уголь", district: "Абанский район", place: "п. Абан",
       title: "Дрова берёзовые колотые с доставкой", price: 2500,
       desc: "Сухая берёза, честный объём, привезём в день заказа по району.",
       contact: "+7 (902) 000-11-22", icon: "🪵", created: 1735500000
     },
     {
-      id: 2, category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка",
+      id: "demo-2", category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка",
       title: "Заброска на рыбалку и аренда бани", price: 0,
       desc: "Доставка до таёжных стоянок на УАЗе, ночлег и баня на берегу.",
       contact: "@taiga_usolka", icon: "🎣", created: 1735510000
     },
     {
-      id: 3, category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское",
+      id: "demo-3", category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское",
       title: "Домашнее молоко, сметана и творог", price: 350,
       desc: "Свежая утренняя молочная продукция со своего подворья.",
       contact: "+7 (913) 000-33-44", icon: "🌾", created: 1735520000
     }
   ];
+
+  let selectedDistrict = "Все районы";
+  let selectedCategory = "Все рубрики";
+  let isModerator = false;
+  let ads = [];
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"]/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[s]));
+  }
+
+  async function loadAds() {
+    const grid = document.getElementById("adsGrid");
+    grid.innerHTML = "<p>Загружаем свежие объявления...</p>";
+
+    try {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+
+      if (data.ok && Array.isArray(data.ads) && data.ads.length > 0) {
+        ads = data.ads.map(item => {
+          // Извлекаем населенный пункт, если он записан в формате "[п. Абан] Текст..."
+          let place = "";
+          let cleanDesc = item.description || "";
+          const placeMatch = cleanDesc.match(/^\[(.*?)\]\s*(.*)$/s);
+          if (placeMatch) {
+            place = placeMatch[1];
+            cleanDesc = placeMatch[2];
+          }
+
+          return {
+            id: item.id,
+            category: item.category,
+            district: item.district,
+            place: place,
+            title: item.title,
+            price: Number(item.price) || 0,
+            desc: cleanDesc,
+            contact: item.contact,
+            icon: CATEGORY_ICONS[item.category] || "📌",
+            created: item.created_at ? Math.floor(new Date(item.created_at + "Z").getTime() / 1000) : item.id
+          };
+        });
+      } else {
+        ads = [...DEMO_ADS];
+      }
+    } catch (err) {
+      console.error("Ошибка загрузки из API:", err);
+      ads = [...DEMO_ADS];
+    }
+
+    renderAds();
+  }
 
   function initUI() {
     const dBox = document.getElementById("districtChips");
@@ -397,7 +460,7 @@
       if (c !== "Все рубрики") adCat.add(new Option(c, c));
     });
 
-    renderAds();
+    loadAds();
   }
 
   function updateChips() {
@@ -434,19 +497,21 @@
       const card = document.createElement("article");
       card.className = "card";
       const priceLabel = ad.price > 0 ? `${ad.price.toLocaleString("ru-RU")} ₽` : "Договорная";
+      const locationText = ad.place ? `${escapeHtml(ad.district)} • ${escapeHtml(ad.place)}` : escapeHtml(ad.district);
+
       card.innerHTML = `
         <div class="card-img">${ad.icon || "📌"}</div>
         <div class="card-body">
           <div class="card-meta">
-            <span>${ad.district} • ${ad.place}</span>
-            <span>${ad.category}</span>
+            <span>${locationText}</span>
+            <span>${escapeHtml(ad.category)}</span>
           </div>
-          <h3 class="card-title">${ad.title}</h3>
+          <h3 class="card-title">${escapeHtml(ad.title)}</h3>
           <div class="card-price">${priceLabel}</div>
-          <p class="card-desc">${ad.desc}</p>
+          <p class="card-desc">${escapeHtml(ad.desc)}</p>
           <div class="card-footer">
-            <span class="contact-pill">${ad.contact}</span>
-            ${isModerator ? `<button class="btn btn-danger" onclick="deleteAd(${ad.id})">🗑 Удалить</button>` : ""}
+            <span class="contact-pill">${escapeHtml(ad.contact)}</span>
+            ${isModerator ? `<button class="btn btn-danger" onclick="deleteAd('${ad.id}')">🗑 Скрыть</button>` : ""}
           </div>
         </div>
       `;
@@ -454,30 +519,62 @@
     });
   }
 
-  function submitAd(e) {
+  async function submitAd(e) {
     e.preventDefault();
-    const newAd = {
-      id: Date.now(),
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn ? submitBtn.textContent : "";
+
+    const place = document.getElementById("adPlace").value.trim();
+    const rawDesc = document.getElementById("adDesc").value.trim();
+    // Сохраняем населенный пункт в начале описания, чтобы не менять структуру таблицы D1
+    const fullDescription = place ? `[${place}] ${rawDesc}` : rawDesc;
+
+    const payload = {
       category: document.getElementById("adCategory").value,
       district: document.getElementById("adDistrict").value,
-      place: document.getElementById("adPlace").value,
-      title: document.getElementById("adTitle").value,
+      title: document.getElementById("adTitle").value.trim(),
       price: Number(document.getElementById("adPrice").value) || 0,
-      desc: document.getElementById("adDesc").value,
-      contact: document.getElementById("adContact").value,
-      icon: "✨",
-      created: Math.floor(Date.now() / 1000)
+      description: fullDescription,
+      contact: document.getElementById("adContact").value.trim()
     };
-    ads.unshift(newAd);
-    localStorage.setItem("vostok_ads_v2", JSON.stringify(ads));
-    e.target.reset();
-    closeModal("modal-add");
-    renderAds();
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Публикуем...";
+    }
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await res.json();
+
+      if (result.ok) {
+        alert(result.message || "Объявление отправлено!");
+        form.reset();
+        closeModal("modal-add");
+        await loadAds(); // Сразу подтягиваем свежий список из базы D1
+      } else {
+        alert(result.error || "Не удалось опубликовать объявление.");
+      }
+    } catch (err) {
+      alert("Ошибка соединения с сервером. Проверьте интернет и попробуйте ещё раз.");
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+      }
+    }
   }
 
   function deleteAd(id) {
-    ads = ads.filter(a => a.id !== id);
-    localStorage.setItem("vostok_ads_v2", JSON.stringify(ads));
+    // Основное удаление из базы D1 происходит через кнопку в Telegram-боте
+    alert("Для полного удаления объявления из базы нажмите кнопку «🗑 Удалить» в сообщении от Telegram-бота.");
+    ads = ads.filter(a => String(a.id) !== String(id));
     renderAds();
   }
 
@@ -503,5 +600,6 @@
 
   initUI();
 </script>
+
 </body>
 </html>
