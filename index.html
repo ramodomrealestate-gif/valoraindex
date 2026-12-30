@@ -1,380 +1,3 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Валора Индекс — Межрайонный портал объявлений (Абан, Тасеево, Дзержинское, Канск)</title>
-  <meta name="description" content="Свежие частные объявления, услуги, дрова, сельхозпродукты, недвижимость и работа в Абанском, Тасеевском, Дзержинском районах и Канске.">
-  <style>
-    :root {
-      --primary: #1d5e3a;
-      --primary-hover: #15462b;
-      --primary-light: #e6f2eb;
-      --primary-soft: #d5e8dd;
-      --bg: #f4f6f5;
-      --surface: #ffffff;
-      --text: #111827;
-      --muted: #5f6c64;
-      --border: #dfe5e1;
-      --radius: 12px;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.45; }
-    .avito-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 0 16px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(29,94,58,.06); }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; position: relative; }
-    .avito-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
-    .brand-link { text-decoration: none; color: inherit; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .brand-title { font-size: 22px; font-weight: 800; color: var(--primary); letter-spacing: -.02em; }
-    .brand-sub { font-size: 13px; color: var(--muted); font-weight: 500; }
-    .top-actions { display: flex; gap: 8px; align-items: center; }
-    .btn { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 9px 14px; border-radius: 9px; font-size: 14px; font-weight: 600; cursor: pointer; transition: .15s; display: inline-flex; align-items: center; gap: 6px; }
-    .btn:hover { background: var(--primary-light); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-    .btn-danger { background: #fee2e2; border-color: #fecaca; color: #b91c1c; padding: 6px 10px; font-size: 12px; }
-    .btn-danger:hover { background: #fecaca; }
-    .avito-search-row { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; }
-    .avito-search-box { flex: 1; min-width: 280px; display: flex; background: var(--primary); padding: 2px; border-radius: 10px; gap: 2px; }
-    .avito-cat-btn { background: var(--primary); color: #fff; border: none; padding: 0 16px; font-weight: 600; font-size: 14px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-    .avito-cat-btn:hover { background: var(--primary-hover); }
-    .avito-search-box input { flex: 1; border: none; padding: 10px 14px; font-size: 15px; border-radius: 8px; outline: none; min-width: 120px; }
-    .avito-find-btn { background: var(--primary); color: #fff; border: none; padding: 0 20px; font-weight: 600; font-size: 15px; border-radius: 8px; cursor: pointer; }
-    .avito-find-btn:hover { background: var(--primary-hover); }
-    .avito-location-btn { display: flex; align-items: center; gap: 6px; background: var(--primary-light); border: 1px solid var(--primary-soft); border-radius: 10px; padding: 0 14px; height: 44px; font-size: 14px; font-weight: 600; color: var(--primary-hover); cursor: pointer; white-space: nowrap; }
-    .avito-location-btn:hover { background: var(--primary-soft); }
-    .avito-mega-dropdown { position: absolute; left: 16px; right: 16px; top: calc(100% + 8px); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 20px 50px rgba(21,70,43,.16); display: none; grid-template-columns: 270px 1fr; min-height: 380px; max-height: 78vh; overflow: hidden; z-index: 200; }
-    .avito-mega-dropdown.open { display: grid; }
-    .mega-left { border-right: 1px solid var(--border); padding: 12px 8px; overflow-y: auto; background: #fff; }
-    .mega-cat-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text); }
-    .mega-cat-row:hover, .mega-cat-row.active { background: var(--primary-light); color: var(--primary-hover); font-weight: 600; }
-    .mega-cat-left { display: flex; align-items: center; gap: 10px; }
-    .mega-cat-icon { font-size: 18px; width: 24px; text-align: center; }
-    .mega-arrow { color: var(--muted); font-size: 13px; }
-    .mega-right { padding: 22px 26px; overflow-y: auto; display: flex; flex-direction: column; background: #fff; }
-    .mega-right-title { font-size: 22px; font-weight: 800; color: var(--text); margin: 0 0 18px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
-    .mega-right-title:hover { color: var(--primary); }
-    .mega-right-body { display: grid; grid-template-columns: 1fr 220px; gap: 24px; align-items: start; }
-    .mega-sub-columns { display: grid; grid-template-columns: repeat(2, minmax(160px, 1fr)); gap: 20px; }
-    .mega-sub-group h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
-    .mega-sub-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-    .mega-sub-list li button { background: none; border: none; padding: 2px 0; font-size: 13.5px; color: #374151; cursor: pointer; text-align: left; font-family: inherit; }
-    .mega-sub-list li button:hover { color: var(--primary); text-decoration: underline; }
-    .mega-services-card { background: var(--primary-light); border: 1px solid var(--primary-soft); border-radius: 14px; padding: 16px 18px; }
-    .mega-services-card h4 { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--primary-hover); }
-    .mega-services-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-    .mega-services-list li button { background: none; border: none; padding: 0; font-size: 13px; color: #143d26; cursor: pointer; text-align: left; font-family: inherit; }
-    .mega-services-list li button:hover { color: var(--primary); text-decoration: underline; }
-    @media (max-width: 820px) {
-      .avito-mega-dropdown { grid-template-columns: 1fr; max-height: 82vh; }
-      .mega-left { border-right: none; border-bottom: 1px solid var(--border); max-height: 210px; }
-      .mega-right-body, .mega-sub-columns { grid-template-columns: 1fr; }
-    }
-    .avito-cat-grid { margin: 18px auto 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
-    .avito-cat-card { background: var(--surface); border: 2px solid transparent; border-radius: var(--radius); padding: 10px 10px 12px; text-align: left; cursor: pointer; transition: .15s; display: flex; flex-direction: column; justify-content: space-between; min-height: 78px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
-    .avito-cat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(29,94,58,.09); }
-    .avito-cat-card.active { background: var(--primary-light); border-color: var(--primary); }
-    .avito-cat-card .cat-icon { font-size: 24px; margin-bottom: 6px; }
-    .avito-cat-card .cat-name { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 14px 0; gap: 12px; flex-wrap: wrap; }
-    .counter-text { font-size: 15px; font-weight: 700; }
-    .active-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--primary-light); color: var(--primary-hover); border: 1px solid var(--primary-soft); padding: 3px 10px; border-radius: 999px; font-size: 13px; margin-left: 8px; }
-    .active-tag button { background: none; border: none; color: var(--primary-hover); font-weight: 700; cursor: pointer; padding: 0; }
-    .sort-select { padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 14px; outline: none; }
-    .ads-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 16px; padding-bottom: 48px; }
-    .card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; display: flex; flex-direction: column; transition: .15s; }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(29,94,58,.08); }
-    .card-img { height: 195px; background: linear-gradient(135deg, #e6f2eb 0%, #f4f6f5 100%); display: flex; align-items: center; justify-content: center; font-size: 46px; position: relative; overflow: hidden; }
-    .card-img-blur { position: absolute; inset: -12px; background-size: cover; background-position: center; filter: blur(12px) brightness(.92); transform: scale(1.1); opacity: .65; }
-    .card-img img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; transition: transform .2s; }
-    .card-img img:hover { transform: scale(1.03); }
-    .card-badge { position: absolute; top: 8px; left: 8px; z-index: 2; background: rgba(29,94,58,.9); color: #fff; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
-    .card-body { padding: 14px; display: flex; flex-direction: column; flex: 1; }
-    .card-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; flex-wrap: wrap; }
-    .card-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; color: var(--primary); }
-    .card-price { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
-    .card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-    .card-mini-tag { background: #f0f3f1; color: #374151; font-size: 11.5px; padding: 2px 7px; border-radius: 5px; }
-    .card-desc { margin: 0 0 14px; font-size: 13.5px; color: #374151; flex: 1; white-space: pre-line; }
-    .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid #f0f3f1; flex-wrap: wrap; }
-    .contact-pill { background: var(--primary-light); color: var(--primary-hover); border: 1px solid var(--primary-soft); padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; user-select: all; }
-    dialog { border: none; border-radius: 16px; padding: 0; max-width: 680px; width: 95%; box-shadow: 0 24px 60px rgba(0,0,0,.28); background: var(--surface); color: var(--text); max-height: 92vh; overflow: hidden; }
-    dialog::backdrop { background: rgba(17,24,39,.65); backdrop-filter: blur(2px); }
-    .modal-shell { display: flex; flex-direction: column; max-height: 92vh; }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; border-bottom: 1px solid var(--border); background: #fff; position: sticky; top: 0; z-index: 10; }
-    .modal-head h3 { margin: 0; font-size: 20px; font-weight: 800; }
-    .close-btn { background: #f3f4f6; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 16px; cursor: pointer; color: var(--muted); display: flex; align-items: center; justify-content: center; }
-    .close-btn:hover { background: #e5e7eb; color: var(--text); }
-    .modal-scroll-body { padding: 20px 24px 28px; overflow-y: auto; }
-    .form-section { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid #eef2ef; }
-    .form-section:last-of-type { border-bottom: none; margin-bottom: 10px; }
-    .form-section-title { font-size: 16px; font-weight: 800; color: var(--primary); margin: 0 0 12px; }
-    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 600px) { .form-row-2 { grid-template-columns: 1fr; } }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #1f2937; }
-    .label-hint { font-weight: 400; color: var(--muted); font-size: 12px; }
-    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; font-family: inherit; background: #fff; }
-    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,94,58,.1); }
-    .pill-radio-group { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill-radio { padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: #f9fafb; font-size: 13.5px; font-weight: 600; cursor: pointer; color: #374151; }
-    .pill-radio.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .price-input-wrap { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .price-input-wrap input { max-width: 190px; font-weight: 700; font-size: 16px; }
-    .price-quick-btn { padding: 9px 12px; border: 1px solid var(--border); background: var(--primary-light); color: var(--primary-hover); border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; }
-    .photo-grid-upload { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    @media (max-width: 520px) { .photo-grid-upload { grid-template-columns: 1fr; } }
-    .photo-slot { border: 1.5px dashed var(--primary); background: var(--primary-light); border-radius: 10px; height: 115px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 8px; cursor: pointer; position: relative; overflow: hidden; }
-    .photo-slot.filled { border-style: solid; background: #f4f6f5; padding: 0; }
-    .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
-    .photo-slot-badge { position: absolute; bottom: 4px; left: 4px; background: rgba(29,94,58,.9); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
-    .photo-slot-del { position: absolute; top: 4px; right: 4px; background: rgba(17,24,39,.8); color: #fff; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 11px; cursor: pointer; }
-    .district-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    .district-option { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; font-size: 15px; font-weight: 600; text-align: left; }
-    .district-option:hover { border-color: var(--primary); background: #f8faf9; }
-    .district-option.active { border-color: var(--primary); background: var(--primary-light); }
-    .district-sub { font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 2px; }
-    #modal-district, #modal-mod { max-width: 440px; }
-    #modal-photo { max-width: 820px; padding: 12px; text-align: center; }
-    #modal-photo img { max-width: 100%; max-height: 80vh; border-radius: 10px; }
-    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 20px 0; text-align: center; font-size: 13px; color: var(--muted); }
-  </style>
-</head>
-<body>
-
-  <header class="avito-header">
-    <div class="container">
-      <div class="avito-top-bar">
-        <a href="https://valoraindex.site" class="brand-link">
-          <span class="brand-title">Валора Индекс</span>
-          <span class="brand-sub">Межрайонный портал объявлений</span>
-        </a>
-        <div class="top-actions">
-          <button type="button" class="btn" id="modBtn" onclick="openModal('modal-mod')">🔐 Модерация</button>
-          <button type="button" class="btn btn-primary" onclick="openAddModal()">+ Разместить объявление</button>
-        </div>
-      </div>
-
-      <div class="avito-search-row">
-        <div class="avito-search-box">
-          <button type="button" class="avito-cat-btn" id="megaMenuBtn" onclick="toggleMegaMenu()">☰ Все категории</button>
-          <input type="text" id="searchInput" placeholder="Поиск: дрова, мёд, трактор, рыбалка..." oninput="renderAds()">
-          <button type="button" class="avito-find-btn" onclick="renderAds()">Найти</button>
-        </div>
-
-        <button type="button" class="avito-location-btn" onclick="openModal('modal-district')">
-          <span>📍</span>
-          <span id="currentDistrictLabel">Все районы</span>
-          <span style="font-size:11px;">▼</span>
-        </button>
-      </div>
-
-      <div id="avitoMegaDropdown" class="avito-mega-dropdown">
-        <div class="mega-left" id="megaLeft"></div>
-        <div class="mega-right" id="megaRight"></div>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="avito-cat-grid" id="avitoCatGrid"></section>
-
-    <div class="toolbar">
-      <div class="counter-text" id="counterText">Загружаем объявления...</div>
-      <select id="sortSelect" class="sort-select" onchange="renderAds()">
-        <option value="new">Сначала свежие</option>
-        <option value="cheap">Сначала дешевле</option>
-      </select>
-    </div>
-
-    <section class="ads-grid" id="adsGrid"></section>
-  </main>
-
-  <footer>
-    <div class="container">
-      Валора Индекс — Межрайонный портал объявлений (valoraindex.site) • Абанский, Тасеевский, Дзержинский районы и Канск
-    </div>
-  </footer>
-
-  <dialog id="modal-district">
-    <div class="modal-head">
-      <h3>Город или район</h3>
-      <button type="button" class="close-btn" onclick="closeModal('modal-district')">✕</button>
-    </div>
-    <div class="modal-scroll-body">
-      <p style="margin:0; font-size:13px; color:var(--muted);">Выберите территорию для показа объявлений</p>
-      <div id="districtModalList" class="district-list"></div>
-    </div>
-  </dialog>
-
-  <dialog id="modal-add">
-    <div class="modal-shell">
-      <div class="modal-head">
-        <h3>Разместить объявление</h3>
-        <button type="button" class="close-btn" onclick="closeModal('modal-add')">✕</button>
-      </div>
-      <div class="modal-scroll-body">
-        <form id="fullAdForm" onsubmit="submitAd(event)">
-          <div class="form-section">
-            <h4 class="form-section-title">1. Категория и тип предложения</h4>
-            <div class="form-group">
-              <label>Что вы предлагаете?</label>
-              <div class="pill-radio-group" id="dealTypeGroup">
-                <button type="button" class="pill-radio active" data-val="Продам" onclick="setDealType(this)">Продам</button>
-                <button type="button" class="pill-radio" data-val="Услуга / Работа" onclick="setDealType(this)">Услуга / Работа</button>
-                <button type="button" class="pill-radio" data-val="Отдам даром" onclick="setDealType(this)">Отдам даром</button>
-                <button type="button" class="pill-radio" data-val="Куплю / Сниму" onclick="setDealType(this)">Куплю / Сниму</button>
-              </div>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="adCategory">Основная рубрика *</label>
-                <select id="adCategory" onchange="updateFormSubcategories()" required></select>
-              </div>
-              <div class="form-group">
-                <label for="adSubcategory">Подкатегория *</label>
-                <select id="adSubcategory" required></select>
-              </div>
-            </div>
-          </div>
-
-          <div class="form-section">
-            <h4 class="form-section-title">2. Внешний вид и описание</h4>
-            <div class="form-group">
-              <label for="adTitle">
-                <span>Название объявления *</span>
-                <span class="label-hint"><span id="titleCounter">0</span>/80</span>
-              </label>
-              <input type="text" id="adTitle" placeholder="Например: Дрова берёзовые колотые 5 кубов с доставкой" maxlength="80" oninput="document.getElementById('titleCounter').textContent = this.value.length" required>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="adCondition">Состояние / Характеристика</label>
-                <select id="adCondition">
-                  <option value="">Не указывать</option>
-                  <option value="Новое">Новое</option>
-                  <option value="Б/у в отличном состоянии">Б/у в отличном состоянии</option>
-                  <option value="Б/у рабочее">Б/у рабочее</option>
-                  <option value="Свежее / Своего хозяйства">Свежее / Своего хозяйства</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="adDelivery">Доставка и самовывоз</label>
-                <select id="adDelivery">
-                  <option value="Самовывоз">Самовывоз</option>
-                  <option value="Доставка по району">Есть доставка по району</option>
-                  <option value="Доставка по договорённости">Доставка по договорённости</option>
-                  <option value="Выезд к заказчику">Выезд к заказчику</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>
-                <span>Фотографии (до 3 шт., сжимаются автоматически)</span>
-                <span class="label-hint" id="photoStatusHint">Первое фото — главное</span>
-              </label>
-              <div class="photo-grid-upload" id="photoSlotsGrid">
-                <div class="photo-slot" id="slot-0" onclick="triggerSlotUpload(0)">
-                  <span style="font-size:22px;">📷</span>
-                  <span style="font-size:12px; font-weight:600; color:var(--primary-hover);">Главное фото</span>
-                </div>
-                <div class="photo-slot" id="slot-1" onclick="triggerSlotUpload(1)">
-                  <span style="font-size:20px;">➕</span>
-                  <span style="font-size:12px; color:var(--muted);">Доп. фото 2</span>
-                </div>
-                <div class="photo-slot" id="slot-2" onclick="triggerSlotUpload(2)">
-                  <span style="font-size:20px;">➕</span>
-                  <span style="font-size:12px; color:var(--muted);">Доп. фото 3</span>
-                </div>
-              </div>
-              <input type="file" id="multiPhotoInput" accept="image/*" multiple style="display:none;" onchange="handleMultiPhotoSelect(event)">
-            </div>
-            <div class="form-group">
-              <label for="adDesc">
-                <span>Подробное описание *</span>
-                <span class="label-hint">Минимум 10 символов</span>
-              </label>
-              <textarea id="adDesc" rows="4" minlength="10" placeholder="Расскажите подробнее: размеры, объём, график работы, условия торга или доставки..." required></textarea>
-            </div>
-          </div>
-
-          <div class="form-section">
-            <h4 class="form-section-title">3. Цена</h4>
-            <div class="form-group">
-              <label for="adPrice">Стоимость в рублях</label>
-              <div class="price-input-wrap">
-                <input type="number" id="adPrice" min="0" value="0" placeholder="0">
-                <button type="button" class="price-quick-btn" onclick="setPricePreset(0, 'Договорная')">Договорная</button>
-                <button type="button" class="price-quick-btn" onclick="setPricePreset(0, 'Бесплатно')">Бесплатно / Даром</button>
-              </div>
-              <div class="label-hint" id="priceModeHint" style="margin-top:4px;">Укажите 0, если цена договорная или товар отдаётся даром</div>
-            </div>
-          </div>
-
-          <div class="form-section">
-            <h4 class="form-section-title">4. Место сделки</h4>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="adDistrict">Район *</label>
-                <select id="adDistrict" required></select>
-              </div>
-              <div class="form-group">
-                <label for="adPlace">Населённый пункт / ориентир *</label>
-                <input type="text" id="adPlace" placeholder="Например: п. Абан, ул. Советская или р. Усолка" required>
-              </div>
-            </div>
-          </div>
-
-          <div class="form-section">
-            <h4 class="form-section-title">5. Контакты для связи</h4>
-            <div class="form-row-2">
-              <div class="form-group">
-                <label for="adSellerName">Ваше имя</label>
-                <input type="text" id="adSellerName" placeholder="Например: Алексей" maxlength="40">
-              </div>
-              <div class="form-group">
-                <label for="adContactMethod">Способ связи</label>
-                <select id="adContactMethod">
-                  <option value="Звонки и сообщения">Звонки и сообщения</option>
-                  <option value="Только звонки">Только звонки</option>
-                  <option value="Telegram / WhatsApp">Telegram / WhatsApp</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-group">
-              <label for="adContact">Телефон или логин в Telegram *</label>
-              <input type="text" id="adContact" placeholder="+7 (900) 000-00-00 или @логин" required>
-            </div>
-          </div>
-
-          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:14px; font-size:16px;">
-            Разместить объявление
-          </button>
-        </form>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="modal-mod">
-    <div class="modal-head">
-      <h3>Режим модератора</h3>
-      <button type="button" class="close-btn" onclick="closeModal('modal-mod')">✕</button>
-    </div>
-    <div class="modal-scroll-body">
-      <div class="form-group">
-        <label for="modPass">Пароль администратора</label>
-        <input type="password" id="modPass" placeholder="Введите пароль">
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="btn btn-primary" style="flex:1; justify-content:center;" onclick="toggleMod(true)">Войти</button>
-        <button type="button" class="btn" onclick="toggleMod(false)">Выйти</button>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="modal-photo" onclick="closeModal('modal-photo')">
-    <img id="fullPhotoImg" src="" alt="Фото объявления">
-  </dialog>
-
   <script>
     var API_URL = "https://" + "valora-ads-api.ramodom-realestate.workers.dev";
 
@@ -404,20 +27,11 @@
       { id: "demo-3", category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское", title: "Домашнее молоко, сметана и творог", price: 350, desc: "Свежая утренняя молочная продукция со своего подворья.", contact: "+7 (913) 000-33-44", icon: "🌾", image_url: "", dealType: "Продам", tags: ["Свежее / Своего хозяйства"], created: 1735520000 }
     ];
 
-    var selectedDistrict = "Все районы";
-    var selectedCategory = "Все рубрики";
-    var selectedSubQuery = "";
-    var hoveredMegaCat = CATEGORY_TREE[0].name;
-    var isModerator = false;
-    var modPassword = "";
-    var selectedDealType = "Продам";
-    var photoSlots = ["", "", ""];
-    var activeSlotIndex = 0;
-    var ads = [];
+    var selectedDistrict = "Все районы", selectedCategory = "Все рубрики", selectedSubQuery = "";
+    var hoveredMegaCat = CATEGORY_TREE[0].name, isModerator = false, modPassword = "";
+    var selectedDealType = "Продам", photoSlots = ["", "", ""], activeSlotIndex = 0, ads = [];
 
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"]/g, function(s) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[s]; });
-    }
+    function escapeHtml(str) { return String(str || "").replace(/[&<>"]/g, function(s) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[s]; }); }
     function escapeAttr(str) { return String(str || "").replace(/['"\\]/g, ""); }
     function getCategoryIcon(catName) {
       if (catName === "Все рубрики") return "🗂";
@@ -455,10 +69,7 @@
         });
       }
     }
-    function triggerSlotUpload(index) {
-      activeSlotIndex = index;
-      document.getElementById("multiPhotoInput").click();
-    }
+    function triggerSlotUpload(index) { activeSlotIndex = index; document.getElementById("multiPhotoInput").click(); }
     function compressImageFile(file, maxSide, quality) {
       return new Promise(function(resolve, reject) {
         var reader = new FileReader();
@@ -495,9 +106,7 @@
         if (slotCursor > 2) break;
         try {
           var compressed = await compressImageFile(files[i], 800, 0.72);
-          if (Math.round((compressed.length * 3) / 4 / 1024) > 350) {
-            compressed = await compressImageFile(files[i], 640, 0.62);
-          }
+          if (Math.round((compressed.length * 3) / 4 / 1024) > 350) compressed = await compressImageFile(files[i], 640, 0.62);
           photoSlots[slotCursor] = compressed;
           slotCursor++;
         } catch (err) {}
@@ -513,8 +122,7 @@
       var compacted = photoSlots.filter(Boolean);
       photoSlots = [compacted[0] || "", compacted[1] || "", compacted[2] || ""];
       renderPhotoSlots();
-      var count = compacted.length;
-      document.getElementById("photoStatusHint").textContent = count ? ("Загружено фото: " + count + " из 3") : "Первое фото — главное";
+      document.getElementById("photoStatusHint").textContent = compacted.length ? ("Загружено фото: " + compacted.length + " из 3") : "Первое фото — главное";
     }
     function renderPhotoSlots() {
       for (var i = 0; i < 3; i++) {
@@ -529,10 +137,7 @@
         }
       }
     }
-    function openFullPhoto(src) {
-      document.getElementById("fullPhotoImg").src = src;
-      openModal("modal-photo");
-    }
+    function openFullPhoto(src) { document.getElementById("fullPhotoImg").src = src; openModal("modal-photo"); }
     async function loadAds() {
       var grid = document.getElementById("adsGrid");
       grid.innerHTML = "<p>Загружаем свежие объявления...</p>";
@@ -556,28 +161,18 @@
       renderAds();
     }
     function initUI() {
-      var catGrid = document.getElementById("avitoCatGrid");
-      var distList = document.getElementById("districtModalList");
-      var adCat = document.getElementById("adCategory");
-      var adDist = document.getElementById("adDistrict");
-
+      var catGrid = document.getElementById("avitoCatGrid"), distList = document.getElementById("districtModalList");
+      var adCat = document.getElementById("adCategory"), adDist = document.getElementById("adDistrict");
       DISTRICTS_DATA.forEach(function(d) {
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "district-option" + (d.name === selectedDistrict ? " active" : "");
         btn.dataset.district = d.name;
         btn.innerHTML = '<div><div>' + escapeHtml(d.name) + '</div><div class="district-sub">' + escapeHtml(d.sub) + '</div></div><span class="check-mark" style="color:#1d5e3a; font-weight:800;">' + (d.name === selectedDistrict ? "✓" : "") + '</span>';
-        btn.onclick = function() {
-          selectedDistrict = d.name;
-          document.getElementById("currentDistrictLabel").textContent = d.name;
-          updateFiltersUI();
-          closeModal("modal-district");
-          renderAds();
-        };
+        btn.onclick = function() { selectedDistrict = d.name; document.getElementById("currentDistrictLabel").textContent = d.name; updateFiltersUI(); closeModal("modal-district"); renderAds(); };
         distList.appendChild(btn);
         if (d.name !== "Все районы") adDist.add(new Option(d.name, d.name));
       });
-
       var allTiles = [{ name: "Все рубрики", icon: "🗂" }].concat(CATEGORY_TREE);
       allTiles.forEach(function(c) {
         var card = document.createElement("button");
@@ -589,7 +184,6 @@
         catGrid.appendChild(card);
         if (c.name !== "Все рубрики") adCat.add(new Option(c.name, c.name));
       });
-
       updateFormSubcategories();
       renderMegaMenuLeft();
       renderMegaMenuRight(hoveredMegaCat);
@@ -600,20 +194,15 @@
       leftBox.innerHTML = "";
       var allRow = document.createElement("div");
       allRow.className = "mega-cat-row" + (hoveredMegaCat === "Все рубрики" ? " active" : "");
-      allRow.innerHTML = '<span class="mega-cat-left"><span class="mega-cat-icon">🗂</span><span>Все рубрики</span></span><span class="mega-arrow">›</span>';
+      allRow.innerHTML = '<span class="mega-cat-left"><span>🗂</span><span>Все рубрики</span></span><span>›</span>';
       allRow.onclick = function() { selectCategory("Все рубрики", ""); closeMegaMenu(); };
       leftBox.appendChild(allRow);
-
       CATEGORY_TREE.forEach(function(cat) {
         var row = document.createElement("div");
         row.className = "mega-cat-row" + (cat.name === hoveredMegaCat ? " active" : "");
         row.dataset.cat = cat.name;
-        row.innerHTML = '<span class="mega-cat-left"><span class="mega-cat-icon">' + cat.icon + '</span><span>' + escapeHtml(cat.name) + '</span></span><span class="mega-arrow">›</span>';
-        row.onmouseenter = function() {
-          hoveredMegaCat = cat.name;
-          document.querySelectorAll(".mega-cat-row").forEach(function(r) { r.classList.toggle("active", r.dataset.cat === cat.name); });
-          renderMegaMenuRight(cat.name);
-        };
+        row.innerHTML = '<span class="mega-cat-left"><span>' + cat.icon + '</span><span>' + escapeHtml(cat.name) + '</span></span><span>›</span>';
+        row.onmouseenter = function() { hoveredMegaCat = cat.name; document.querySelectorAll(".mega-cat-row").forEach(function(r) { r.classList.toggle("active", r.dataset.cat === cat.name); }); renderMegaMenuRight(cat.name); };
         row.onclick = function() { selectCategory(cat.name, ""); closeMegaMenu(); };
         leftBox.appendChild(row);
       });
@@ -625,32 +214,23 @@
       var groupsHtml = "";
       cat.groups.forEach(function(group) {
         var itemsHtml = "";
-        group.items.forEach(function(subItem) {
-          itemsHtml += '<li><button type="button" onclick="selectSubcategory(\'' + safeCatAttr + '\', \'' + escapeAttr(subItem) + '\')">' + escapeHtml(subItem) + '</button></li>';
-        });
+        group.items.forEach(function(subItem) { itemsHtml += '<li><button type="button" onclick="selectSubcategory(\'' + safeCatAttr + '\',\'' + escapeAttr(subItem) + '\')">' + escapeHtml(subItem) + '</button></li>'; });
         groupsHtml += '<div class="mega-sub-group"><h4>' + escapeHtml(group.title) + '</h4><ul class="mega-sub-list">' + itemsHtml + '</ul></div>';
       });
       var servicesHtml = "";
-      (cat.services || []).forEach(function(srv) {
-        servicesHtml += '<li><button type="button" onclick="handleMegaService(\'' + safeCatAttr + '\', \'' + escapeAttr(srv) + '\')">' + escapeHtml(srv) + '</button></li>';
-      });
-      rightBox.innerHTML = '<h3 class="mega-right-title" onclick="selectCategory(\'' + safeCatAttr + '\', \'\'); closeMegaMenu();">' + escapeHtml(cat.name) + ' <span style="font-size:20px; color:#5f6c64;">›</span></h3><div class="mega-right-body"><div class="mega-sub-columns">' + groupsHtml + '</div><div class="mega-services-card"><h4>Быстрые действия</h4><ul class="mega-services-list">' + servicesHtml + '</ul></div></div>';
+      (cat.services || []).forEach(function(srv) { servicesHtml += '<li><button type="button" onclick="handleMegaService(\'' + safeCatAttr + '\',\'' + escapeAttr(srv) + '\')">' + escapeHtml(srv) + '</button></li>'; });
+      rightBox.innerHTML = '<h3 class="mega-right-title" onclick="selectCategory(\'' + safeCatAttr + '\',\'\');closeMegaMenu();">' + escapeHtml(cat.name) + ' ›</h3><div class="mega-right-body"><div class="mega-sub-columns">' + groupsHtml + '</div><div class="mega-services-card"><h4>Быстрые действия</h4><ul class="mega-services-list">' + servicesHtml + '</ul></div></div>';
     }
     function selectCategory(catName, subText) {
-      selectedCategory = catName;
-      selectedSubQuery = subText || "";
+      selectedCategory = catName; selectedSubQuery = subText || "";
       if (catName !== "Все рубрики") { hoveredMegaCat = catName; renderMegaMenuLeft(); renderMegaMenuRight(catName); }
-      updateFiltersUI();
-      renderAds();
+      updateFiltersUI(); renderAds();
     }
     function selectSubcategory(catName, subLabel) {
       var keyword = subLabel.split(/[\s,]+/)[0].toLowerCase();
-      selectedCategory = catName;
-      selectedSubQuery = subLabel;
+      selectedCategory = catName; selectedSubQuery = subLabel;
       document.getElementById("searchInput").value = keyword.length > 3 ? keyword.slice(0, -1) : keyword;
-      updateFiltersUI();
-      closeMegaMenu();
-      renderAds();
+      updateFiltersUI(); closeMegaMenu(); renderAds();
     }
     function handleMegaService(catName, actionLabel) {
       closeMegaMenu();
@@ -663,21 +243,11 @@
       else selectCategory(catName, "");
     }
     function resetSubFilter() { selectedSubQuery = ""; document.getElementById("searchInput").value = ""; renderAds(); }
-    function toggleMegaMenu() {
-      var isOpen = document.getElementById("avitoMegaDropdown").classList.toggle("open");
-      document.getElementById("megaMenuBtn").textContent = isOpen ? "✕ Все категории" : "☰ Все категории";
-    }
-    function closeMegaMenu() {
-      document.getElementById("avitoMegaDropdown").classList.remove("open");
-      document.getElementById("megaMenuBtn").textContent = "☰ Все категории";
-    }
+    function toggleMegaMenu() { var isOpen = document.getElementById("avitoMegaDropdown").classList.toggle("open"); document.getElementById("megaMenuBtn").textContent = isOpen ? "✕ Все категории" : "☰ Все категории"; }
+    function closeMegaMenu() { document.getElementById("avitoMegaDropdown").classList.remove("open"); document.getElementById("megaMenuBtn").textContent = "☰ Все категории"; }
     function updateFiltersUI() {
       document.querySelectorAll(".avito-cat-card").forEach(function(el) { el.classList.toggle("active", el.dataset.category === selectedCategory); });
-      document.querySelectorAll(".district-option").forEach(function(el) {
-        var isAct = el.dataset.district === selectedDistrict;
-        el.classList.toggle("active", isAct);
-        el.querySelector(".check-mark").textContent = isAct ? "✓" : "";
-      });
+      document.querySelectorAll(".district-option").forEach(function(el) { var isAct = el.dataset.district === selectedDistrict; el.classList.toggle("active", isAct); el.querySelector(".check-mark").textContent = isAct ? "✓" : ""; });
     }
     function renderAds() {
       var query = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -709,7 +279,6 @@
         var dealBadgeHtml = ad.dealType ? '<span class="card-badge">' + escapeHtml(ad.dealType) + '</span>' : '';
         var tagsHtml = (ad.tags && ad.tags.length) ? '<div class="card-tags">' + ad.tags.map(function(t) { return '<span class="card-mini-tag">' + escapeHtml(t) + '</span>'; }).join("") + '</div>' : '';
         var delBtnHtml = isModerator ? '<button type="button" class="btn btn-danger" onclick="deleteAd(\'' + escapeAttr(ad.id) + '\')">🗑 Удалить</button>' : '';
-
         card.innerHTML = '<div class="card-img">' + dealBadgeHtml + mediaHtml + '</div><div class="card-body"><div class="card-meta"><span>' + locationText + '</span><span>' + escapeHtml(ad.category) + '</span></div><h3 class="card-title">' + escapeHtml(ad.title) + '</h3><div class="card-price">' + priceLabel + '</div>' + tagsHtml + '<p class="card-desc">' + escapeHtml(ad.desc) + '</p><div class="card-footer"><span class="contact-pill">' + escapeHtml(ad.contact) + '</span>' + delBtnHtml + '</div></div>';
         grid.appendChild(card);
       });
@@ -733,4 +302,58 @@
       if (delivery) metaParts.push(delivery);
 
       var payload = {
-        category: document.getElementById
+        category: document.getElementById("adCategory").value,
+        district: document.getElementById("adDistrict").value,
+        title: document.getElementById("adTitle").value.trim(),
+        price: Number(document.getElementById("adPrice").value) || 0,
+        description: "[" + metaParts.join(" | ") + "] " + rawDesc,
+        contact: sellerName ? (sellerName + ": " + rawContact + " (" + contactMethod + ")") : (rawContact + " (" + contactMethod + ")"),
+        image_url: photoSlots.find(Boolean) || ""
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Публикуем объявление...";
+      try {
+        var res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        var result = await res.json();
+        if (result.ok) {
+          alert(result.message || "Объявление опубликовано!");
+          form.reset(); photoSlots = ["", "", ""]; renderPhotoSlots();
+          document.getElementById("titleCounter").textContent = "0";
+          document.getElementById("photoStatusHint").textContent = "Первое фото — главное";
+          closeModal("modal-add");
+          await loadAds();
+        } else { alert(result.error || "Не удалось опубликовать объявление."); }
+      } catch (err) { alert("Ошибка соединения с сервером."); }
+      finally { submitBtn.disabled = false; submitBtn.textContent = originalBtnText; }
+    }
+    async function deleteAd(id) {
+      if (!confirm("Удалить это объявление навсегда с сайта и из базы?")) return;
+      try {
+        var res = await fetch(API_URL + "?id=" + encodeURIComponent(id), { method: "DELETE", headers: { "X-Admin-Pass": modPassword } });
+        var result = await res.json();
+        if (result.ok) { ads = ads.filter(function(a) { return String(a.id) !== String(id); }); renderAds(); }
+        else { alert(result.error || "Ошибка удаления."); isModerator = false; modPassword = ""; document.getElementById("modBtn").textContent = "🔐 Модерация"; renderAds(); }
+      } catch (err) { alert("Ошибка соединения с сервером."); }
+    }
+    function toggleMod(enable) {
+      if (enable) {
+        var passInput = document.getElementById("modPass").value.trim();
+        if (!passInput) { alert("Введите пароль модератора"); return; }
+        modPassword = passInput;
+        document.getElementById("modBtn").textContent = "🔓 Модерация (активна)";
+      } else { modPassword = ""; document.getElementById("modBtn").textContent = "🔐 Модерация"; }
+      isModerator = enable;
+      closeModal("modal-mod");
+      renderAds();
+    }
+    function openModal(id) { document.getElementById(id).showModal(); }
+    function closeModal(id) { document.getElementById(id).close(); }
+    document.addEventListener("click", function(e) {
+      var menu = document.getElementById("avitoMegaDropdown");
+      if (menu.classList.contains("open") && !e.target.closest("#avitoMegaDropdown") && !e.target.closest("#megaMenuBtn")) closeMegaMenu();
+    });
+    initUI();
+  </script>
+</body>
+</html>
