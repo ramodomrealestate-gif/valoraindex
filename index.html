@@ -180,7 +180,7 @@
               <label>Что вы предлагаете?</label>
               <div class="pill-radio-group" id="dealTypeGroup">
                 <button type="button" class="pill-radio active" data-val="Продам" onclick="setDealType(this)">Продам</button>
-                <button type="button" class="pill-radio" data-val="Услуга" onclick="setDealType(this)">Услуга</button>
+                <button type="button" class="pill-radio" data-val="Услуги" onclick="setDealType(this)">Услуги</button>
                 <button type="button" class="pill-radio" data-val="Работа" onclick="setDealType(this)">Работа</button>
                 <button type="button" class="pill-radio" data-val="Отдам даром" onclick="setDealType(this)">Отдам даром</button>
                 <button type="button" class="pill-radio" data-val="Куплю" onclick="setDealType(this)">Куплю</button>
@@ -200,7 +200,6 @@
               <input type="text" id="adTitle" maxlength="80" oninput="document.getElementById('titleCounter').textContent=this.value.length" required>
             </div>
 
-            <!-- Блок для товаров (скрывается для Работы) -->
             <div class="form-row-2" id="goodsParamsRow">
               <div class="form-group">
                 <label for="adCondition">Состояние / Характеристика</label>
@@ -223,7 +222,6 @@
               </div>
             </div>
 
-            <!-- Блок для Работы (показывается только для вакансий/резюме) -->
             <div class="form-row-2 hidden-block" id="jobParamsRow">
               <div class="form-group">
                 <label for="adJobSchedule">График работы</label>
@@ -317,7 +315,7 @@
   <dialog id="modal-photo" onclick="closeModal('modal-photo')">
     <img id="fullPhotoImg" src="" alt="Фото объявления">
   </dialog>
-    <script>
+  <script>
     var API_URL = "https://" + "valora-ads-api.ramodom-realestate.workers.dev";
     var DISTRICTS_DATA = [
       { name: "Все районы", sub: "Абанский, Тасеевский, Дзержинский, Канск" },
@@ -339,7 +337,7 @@
     ];
     var DEMO_ADS = [
       { id: "demo-1", category: "Дрова, сено, уголь", district: "Абанский район", place: "п. Абан", title: "Дрова берёзовые колотые с доставкой", price: 2500, desc: "Сухая берёза, честный объём, привезём в день заказа по району.", contact: "+7 (902) 000-11-22", icon: "🪵", image_url: "", dealType: "Продам", tags: ["Дрова берёзовые", "Доставка по району"], created: 1735500000 },
-      { id: "demo-2", category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка", title: "Заброска на рыбалку и аренда бани", price: 0, desc: "Доставка до таёжных стоянок на УАЗе, ночлег и баня на берегу.", contact: "@taiga_usolka", icon: "🎣", image_url: "", dealType: "Услуга", tags: ["Заброска на Усолку и Бирюсу"], created: 1735510000 },
+      { id: "demo-2", category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка", title: "Заброска на рыбалку и аренда бани", price: 0, desc: "Доставка до таёжных стоянок на УАЗе, ночлег и баня на берегу.", contact: "@taiga_usolka", icon: "🎣", image_url: "", dealType: "Услуги", tags: ["Заброска на Усолку и Бирюсу"], created: 1735510000 },
       { id: "demo-3", category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское", title: "Домашнее молоко, сметана и творог", price: 350, desc: "Свежая утренняя молочная продукция со своего подворья.", contact: "+7 (913) 000-33-44", icon: "🌾", image_url: "", dealType: "Продам", tags: ["Свежее / Своего хозяйства"], created: 1735520000 }
     ];
     var selectedDistrict = "Все районы", selectedCategory = "Все рубрики", selectedSubQuery = "";
@@ -364,6 +362,12 @@
       var f = CATEGORY_TREE.find(function(c) { return c.name === catName; });
       return f ? f.icon : "📌";
     }
+    function highlightDealBtn(val) {
+      selectedDealType = val;
+      document.querySelectorAll("#dealTypeGroup .pill-radio").forEach(function(b) {
+        b.classList.toggle("active", b.dataset.val === val);
+      });
+    }
     function openAddModal(preCat) {
       if (preCat && preCat !== "Все рубрики") document.getElementById("adCategory").value = preCat;
       else if (selectedCategory !== "Все рубрики") document.getElementById("adCategory").value = selectedCategory;
@@ -374,7 +378,7 @@
     function syncFormFieldsVisibility() {
       var catName = document.getElementById("adCategory").value;
       var isJob = (selectedDealType === "Работа" || catName === "Работа");
-      var isService = (selectedDealType === "Услуга" || catName === "Трактор и услуги");
+      var isService = (selectedDealType === "Услуги" || catName === "Трактор и услуги" || catName === "Попутчики и доставка");
       document.getElementById("goodsParamsRow").classList.toggle("hidden-block", isJob || isService);
       document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
       document.getElementById("freePresetBtn").classList.toggle("hidden-block", isJob);
@@ -384,19 +388,35 @@
       document.getElementById("sec4Title").textContent = isJob ? "4. Место работы" : "4. Место сделки";
     }
     function setDealType(btn) {
-      selectedDealType = btn.dataset.val;
-      document.querySelectorAll("#dealTypeGroup .pill-radio").forEach(function(b) { b.classList.remove("active"); });
-      btn.classList.add("active");
-      if (selectedDealType === "Работа") { document.getElementById("adCategory").value = "Работа"; updateFormSubcategories(); }
-      else if (selectedDealType === "Отдам даром") setPricePreset(0, "Бесплатно");
+      var val = btn.dataset.val;
+      highlightDealBtn(val);
+      var catSelect = document.getElementById("adCategory");
+      if (val === "Работа") {
+        catSelect.value = "Работа";
+        updateFormSubcategories();
+      } else if (val === "Услуги") {
+        if (catSelect.value !== "Трактор и услуги" && catSelect.value !== "Попутчики и доставка" && catSelect.value !== "Путешествия и рыбалка") {
+          catSelect.value = "Трактор и услуги";
+          updateFormSubcategories();
+        }
+      } else if (val === "Сниму") {
+        catSelect.value = "Недвижимость";
+        updateFormSubcategories();
+        document.getElementById("adSubcategory").value = "Снять дом или квартиру";
+      } else {
+        if (catSelect.value === "Работа" || catSelect.value === "Трактор и услуги") {
+          catSelect.value = "Дрова, сено, уголь";
+          updateFormSubcategories();
+        }
+        if (val === "Отдам даром") setPricePreset(0, "Бесплатно");
+      }
       syncFormFieldsVisibility();
     }
     function onCategoryChange() {
       var catName = document.getElementById("adCategory").value;
-      if (catName === "Работа" && selectedDealType !== "Работа") {
-        selectedDealType = "Работа";
-        document.querySelectorAll("#dealTypeGroup .pill-radio").forEach(function(b) { b.classList.toggle("active", b.dataset.val === "Работа"); });
-      }
+      if (catName === "Работа") highlightDealBtn("Работа");
+      else if (catName === "Трактор и услуги") highlightDealBtn("Услуги");
+      else if (selectedDealType === "Работа" || selectedDealType === "Услуги") highlightDealBtn("Продам");
       updateFormSubcategories();
       syncFormFieldsVisibility();
     }
@@ -629,7 +649,7 @@
       var form = e.target, btn = form.querySelector('button[type="submit"]'), orig = btn.textContent;
       var catName = document.getElementById("adCategory").value;
       var isJob = (selectedDealType === "Работа" || catName === "Работа");
-      var isService = (selectedDealType === "Услуга" || catName === "Трактор и услуги");
+      var isService = (selectedDealType === "Услуги" || catName === "Трактор и услуги" || catName === "Попутчики и доставка");
       var place = document.getElementById("adPlace").value.trim();
       var subcat = document.getElementById("adSubcategory").value;
       var rawDesc = document.getElementById("adDesc").value.trim();
