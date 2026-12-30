@@ -72,7 +72,6 @@
     .contact-pill a { color:var(--primary); text-decoration:none; border-bottom:1.5px dashed var(--primary); font-weight:700; }
     .contact-pill a:hover { border-bottom-style:solid; color:var(--primary-hover); }
 
-    /* === КАСКАДНЫЙ ВЫБОР КАТЕГОРИИ ПРИ ПОДАЧЕ (КАК НА СКРИНШОТЕ) === */
     dialog { border:none; border-radius:16px; padding:0; max-width:980px; width:96%; box-shadow:0 24px 60px rgba(0,0,0,.28); background:var(--surface); max-height:92vh; overflow:hidden; }
     dialog::backdrop { background:rgba(17,24,39,.65); }
     .modal-shell { display:flex; flex-direction:column; max-height:92vh; }
@@ -81,66 +80,14 @@
     .close-btn { background:#f3f4f6; border:none; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; }
     .modal-scroll-body { padding:20px 24px 28px; overflow-y:auto; }
 
-    .cascade-columns {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      align-items: start;
-    }
-    .cascade-col {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .cascade-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      width: 100%;
-      padding: 11px 14px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text);
-      font-size: 14.5px;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
-      font-family: inherit;
-      transition: background 0.12s;
-    }
-    .cascade-item:hover {
-      background: #f2f4f3;
-    }
-    .cascade-item.selected {
-      background: #e9ecea;
-      font-weight: 600;
-      color: #111827;
-    }
-    .cascade-arrow {
-      color: #6b7280;
-      font-size: 16px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-    .chosen-path-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--primary-light);
-      border: 1px solid var(--primary-soft);
-      padding: 12px 16px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-    }
-    .chosen-path-text {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--primary-hover);
-    }
+    .cascade-columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; align-items:start; }
+    .cascade-col { display:flex; flex-direction:column; gap:4px; }
+    .cascade-item { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:11px 14px; border:none; border-radius:10px; background:transparent; color:var(--text); font-size:14.5px; font-weight:500; text-align:left; cursor:pointer; font-family:inherit; }
+    .cascade-item:hover { background:#f2f4f3; }
+    .cascade-item.selected { background:#e9ecea; font-weight:600; color:#111827; }
+    .cascade-arrow { color:#6b7280; font-size:16px; line-height:1; flex-shrink:0; }
+    .chosen-path-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:var(--primary-light); border:1px solid var(--primary-soft); padding:12px 16px; border-radius:12px; margin-bottom:20px; }
+    .chosen-path-text { font-size:14.5px; font-weight:700; color:var(--primary-hover); }
 
     .form-section { margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid #eef2ef; }
     .form-section-title { font-size:16px; font-weight:800; color:var(--primary); margin:0 0 12px; }
@@ -235,12 +182,10 @@
       <div class="modal-head"><h3 id="addModalTitle">Новое объявление</h3><button type="button" class="close-btn" onclick="closeModal('modal-add')">✕</button></div>
       <div class="modal-scroll-body">
 
-        <!-- ШАГ 1: КАСКАДНЫЙ ВЫБОР КАТЕГОРИИ ПО КОЛОНКАМ -->
         <div id="cascadeStepBox">
           <div class="cascade-columns" id="cascadeColumns"></div>
         </div>
 
-        <!-- ШАГ 2: АНКЕТА ОБЪЯВЛЕНИЯ (ПОЯВЛЯЕТСЯ ПОСЛЕ ВЫБОРА ВЕТКИ) -->
         <form id="fullAdForm" class="hidden-block" onsubmit="submitAd(event)">
           <div class="chosen-path-bar">
             <span class="chosen-path-text" id="chosenPathText">Категория</span>
@@ -293,6 +238,42 @@
                   <option value="От 1 года">От 1 года</option>
                   <option value="От 3 лет">От 3 лет</option>
                 </select>
+              </div>
+            </div>
+
+            <div class="hidden-block" id="realtyParamsBlock">
+              <div class="form-row-2" id="realtyRoomsRow">
+                <div class="form-group">
+                  <label for="adRealtyRooms">Количество комнат</label>
+                  <select id="adRealtyRooms">
+                    <option value="">Не указывать</option>
+                    <option value="Студия">Студия</option>
+                    <option value="1-комнатная">1-комнатная</option>
+                    <option value="2-комнатная">2-комнатная</option>
+                    <option value="3-комнатная">3-комнатная</option>
+                    <option value="4+ комнат">4+ комнат</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="adRealtyFloor">Этаж / Этажность</label>
+                  <input type="text" id="adRealtyFloor" placeholder="Например: 2/5 или 1">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="adRealtyArea" id="realtyAreaLabel">Общая площадь (м²)</label>
+                  <input type="text" id="adRealtyArea" placeholder="Например: 54">
+                </div>
+                <div class="form-group">
+                  <label for="adRealtyRepair">Ремонт / Состояние</label>
+                  <select id="adRealtyRepair">
+                    <option value="">Не указывать</option>
+                    <option value="Косметический ремонт">Косметический ремонт</option>
+                    <option value="Евроремонт">Евроремонт</option>
+                    <option value="Требует ремонта">Требует ремонта</option>
+                    <option value="Без отделки">Без отделки</option>
+                  </select>
+                </div>
               </div>
             </div>
 
@@ -390,7 +371,6 @@
       { name: "Разное", icon: "📌", groups: [{ title: "Для дома и семьи", items: ["Мебель и бытовая техника", "Одежда и детские товары", "Стройматериалы и пиломатериал"] }, { title: "Сообщество", items: ["Отдам даром", "Бюро находок и потеряшки"] }], services: ["Подать объявление бесплатно"] }
     ];
 
-    /* === ДЕРЕВО КАСКАДНОГО ВЫБОРА ДЛЯ ПОДАЧИ ОБЪЯВЛЕНИЯ === */
     var POST_CASCADE_TREE = [
       {
         label: "Недвижимость", category: "Недвижимость",
@@ -593,14 +573,25 @@
       document.getElementById("fullAdForm").classList.remove("hidden-block");
 
       var isJob = (deal === "Работа" || cat === "Работа");
+      var isRealty = (cat === "Недвижимость");
       var isService = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
-      document.getElementById("goodsParamsRow").classList.toggle("hidden-block", isJob || isService);
+
+      document.getElementById("goodsParamsRow").classList.toggle("hidden-block", isJob || isService || isRealty);
       document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
-      document.getElementById("freePresetBtn").classList.toggle("hidden-block", isJob);
-      document.getElementById("sec2Title").textContent = isJob ? "1. Условия работы и описание" : "1. Внешний вид и описание";
+      document.getElementById("realtyParamsBlock").classList.toggle("hidden-block", !isRealty);
+
+      if (isRealty) {
+        var subType = labels[1] || "";
+        var isLandOrGarage = (subType === "Земельные участки" || subType === "Гаражи и машиноместа" || subType === "Коммерческая недвижимость");
+        document.getElementById("realtyRoomsRow").classList.toggle("hidden-block", isLandOrGarage);
+        document.getElementById("realtyAreaLabel").textContent = (subType === "Земельные участки") ? "Площадь участка (соток)" : "Общая площадь (м²)";
+      }
+
+      document.getElementById("freePresetBtn").classList.toggle("hidden-block", isJob || isRealty);
+      document.getElementById("sec2Title").textContent = isJob ? "1. Условия работы и описание" : (isRealty ? "1. Параметры объекта и описание" : "1. Внешний вид и описание");
       document.getElementById("sec3Title").textContent = isJob ? "2. Зарплата" : "2. Цена";
       document.getElementById("priceLabel").textContent = isJob ? "Зарплата в рублях" : "Стоимость в рублях";
-      document.getElementById("sec4Title").textContent = isJob ? "3. Место работы" : "3. Место сделки";
+      document.getElementById("sec4Title").textContent = isJob ? "3. Место работы" : (isRealty ? "3. Адрес объекта" : "3. Место сделки");
       if (deal === "Отдам даром") setPricePreset(0, "Бесплатно");
     }
     function setPricePreset(val, label) { document.getElementById("adPrice").value = val; document.getElementById("priceModeHint").textContent = "Выбрано: " + label; }
@@ -816,6 +807,7 @@
       var catName = finalPostCategory;
       var deal = finalPostDeal;
       var isJob = (deal === "Работа" || catName === "Работа");
+      var isRealty = (catName === "Недвижимость");
       var isService = (deal === "Услуги" || catName === "Услуги" || catName === "Попутчики и доставка");
       var place = document.getElementById("adPlace").value.trim();
       var rawDesc = document.getElementById("adDesc").value.trim();
@@ -823,8 +815,20 @@
       var cMethod = document.getElementById("adContactMethod").value;
       var rawContact = document.getElementById("adContact").value.trim();
       var meta = [place, deal].concat(finalPostTags);
-      if (isJob) { meta.push(document.getElementById("adJobSchedule").value); meta.push(document.getElementById("adJobExperience").value); }
-      else if (!isService) {
+      if (isJob) {
+        meta.push(document.getElementById("adJobSchedule").value);
+        meta.push(document.getElementById("adJobExperience").value);
+      } else if (isRealty) {
+        var rooms = document.getElementById("adRealtyRooms").value;
+        var area = document.getElementById("adRealtyArea").value.trim();
+        var floor = document.getElementById("adRealtyFloor").value.trim();
+        var repair = document.getElementById("adRealtyRepair").value;
+        var subType = finalPostTags[0] || "";
+        if (rooms && !document.getElementById("realtyRoomsRow").classList.contains("hidden-block")) meta.push(rooms);
+        if (area) meta.push(area + (subType === "Земельные участки" ? " сот." : " м²"));
+        if (floor && !document.getElementById("realtyRoomsRow").classList.contains("hidden-block")) meta.push(floor + " эт.");
+        if (repair) meta.push(repair);
+      } else if (!isService) {
         var cond = document.getElementById("adCondition").value, deliv = document.getElementById("adDelivery").value;
         if (cond) meta.push(cond);
         if (deliv) meta.push(deliv);
