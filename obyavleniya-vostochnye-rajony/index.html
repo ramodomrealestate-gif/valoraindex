@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Восток-Доска — Объявления и путешествия: Абан, Тасеево, Дзержинское</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-grad: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+            --btn-grad: linear-gradient(135deg, #f97316 0%, #ef4444 100%);
+            --btn-grad-hover: linear-gradient(135deg, #ea580c 0%, #dc2626 100%);
+            --bg: #f0f4ff;
+            --card-bg: #ffffff;
+            --text: #1e1b4b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top left, #e0e7ff 0%, #f8fafc 45%, #fef3c7 100%);
+            background-attachment: fixed;
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--primary-grad);
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 14px 16px;
+            box-shadow: 0 4px 20px rgba(79, 70, 229, 0.25);
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            letter-spacing: -0.02em;
+        }
+
+        .logo span {
+            color: #1e1b4b;
+            font-weight: 700;
+            font-size: 0.85rem;
+            background: #fde047;
+            padding: 4px 10px;
+            border-radius: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+        }
+
+        .btn {
+            background: var(--btn-grad);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--btn-grad-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: rgba(255, 255, 255, 0.18);
+            backdrop-filter: blur(6px);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: none;
+        }
+
+        .btn-travel {
+            background: linear-gradient(135deg, #0d9488 0%, #059669 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 2px 10px rgba(13, 148, 136, 0.35);
+        }
+
+        .btn-travel:hover {
+            background: linear-gradient(135deg, #0f766e 0%, #047857 100%);
+        }
+
+        .btn-admin-active {
+            background: #fde047;
+            color: #1e1b4b;
+            border: 1px solid #facc15;
+            box-shadow: 0 2px 10px rgba(250, 204, 21, 0.4);
+        }
+
+        .btn-admin-active:hover {
+            background: #fef08a;
+        }
+
+        .filters-bar {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            padding: 16px;
+            border-radius: 16px;
+            margin: 20px auto 16px;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .filters-bar {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: #fff;
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #7c3aed;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+        }
+
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+        }
+
+        .cat-chip {
+            background: #ffffff;
+            border: 2px solid #e0e7ff;
+            color: var(--text);
+            padding: 8px 15px;
+            border-radius: 22px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .cat-chip:hover {
+            border-color: #818cf8;
+            transform: translateY(-1px);
+        }
+
+        .cat-chip.active {
+            background: var(--primary-grad);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+        }
+
+        .info-banner {
+            background: linear-gradient(135deg, #fef08a 0%, #fde047 100%);
+            border: 1px solid #facc15;
+            color: #713f12;
+            padding: 14px 18px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            font-size: 0.94rem;
+            box-shadow: 0 4px 12px rgba(250, 204, 21, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status-pill {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.7);
+            color: #166534;
+        }
+
+        .ads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 18px;
+            margin-bottom: 40px;
+        }
+
+        .ad-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+            border-top: 5px solid var(--card-accent, #4f46e5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+        }
+
+        .ad-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(79, 70, 229, 0.14);
+        }
+
+        .ad-photo-wrap {
+            width: 100%;
+            height: 190px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            background: #f1f5f9;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .ad-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .ad-photo-wrap:hover img {
+            transform: scale(1.04);
+        }
+
+        .ad-photo-placeholder {
+            width: 100%;
+            height: 110px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            background: var(--placeholder-bg, #f1f5f9);
+            color: var(--card-accent, #4f46e5);
+        }
+
+        .ad-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+
+        .ad-badge {
+            background: var(--badge-bg, #eef2ff);
+            color: var(--badge-color, #4f46e5);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .ad-title {
+            font-size: 1.12rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .ad-price {
+            display: inline-block;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #047857;
+            background: #d1fae5;
+            padding: 3px 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .ad-price.negotiable {
+            color: #6d28d9;
+            background: #ede9fe;
+        }
+
+        .ad-desc {
+            font-size: 0.93rem;
+            color: #475569;
+            margin-bottom: 16px;
+            white-space: pre-line;
+        }
+
+        .ad-footer {
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+
+        .ad-loc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ad-location {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .ad-district {
+            font-size: 0.78rem;
+            color: #6366f1;
+            font-weight: 600;
+        }
+
+        .delete-ad-btn {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .delete-ad-btn:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        .contact-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            color: #ffffff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 14px rgba(79, 70, 229, 0.35);
+        }
+
+        .contact-actions-box {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .contact-number-display {
+            font-weight: 800;
+            font-size: 0.98rem;
+            color: #0f172a;
+            text-align: center;
+            padding: 2px 0;
+        }
+
+        .action-links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+            gap: 6px;
+        }
+
+        .action-link {
+            text-decoration: none;
+            text-align: center;
+            padding: 7px 8px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            transition: opacity 0.15s;
+        }
+
+        .action-link:hover { opacity: 0.9; }
+        .link-call { background: #10b981; }
+        .link-wa { background: #22c55e; }
+        .link-tg { background: #0ea5e9; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(30, 27, 75, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 18px;
+            max-width: 540px;
+            width: 100%;
+            padding: 24px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border-top: 6px solid #7c3aed;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            color: #4f46e5;
+        }
+
+        .close-modal {
+            background: #f1f5f9;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: var(--text);
+        }
+
+        .photo-upload-box {
+            border: 2px dashed #a5b4fc;
+            background: #f5f3ff;
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .photo-upload-box:hover {
+            border-color: #6366f1;
+            background: #eef2ff;
+        }
+
+        .photo-preview-container {
+            margin-top: 10px;
+            display: none;
+            position: relative;
+        }
+
+        .photo-preview-container img {
+            width: 100%;
+            max-height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .remove-photo-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: rgba(239, 68, 68, 0.9);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .info-block {
+            background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%);
+            border-left: 4px solid #7c3aed;
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 0.92rem;
+        }
+
+        .travel-card-item {
+            background: linear-gradient(135deg, #f0fdfa 0%, #ecfdf5 100%);
+            border-left: 4px solid #0d9488;
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 0.92rem;
+        }
+
+        .travel-card-item strong {
+            color: #0f766e;
+            display: block;
+            margin-bottom: 4px;
+            font-size: 0.98rem;
+        }
+
+        .lightbox-img {
+            max-width: 92vw;
+            max-height: 85vh;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+        }
+
+        footer {
+            background: #1e1b4b;
+            color: #c7d2fe;
+            padding: 28px 16px;
+            text-align: center;
+            font-size: 0.88rem;
+            margin-top: 40px;
+        }
+
+        .footer-admin-link {
+            color: #94a3b8;
+            text-decoration: underline;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 0.82rem;
+            margin-top: 10px;
+        }
+
+        .footer-admin-link:hover {
+            color: #ffffff;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            color: var(--text-muted);
+            border: 2px dashed #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-top">
+        <a href="#" class="logo">
+            🔥 Восток-Доска <span>Абан • Тасеево • Дзержинское</span>
+        </a>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <button class="btn btn-travel" onclick="openTravelModal()">🌲 Куда съездить</button>
+            <button class="btn btn-outline" onclick="openInfoModal()">📖 Справочник</button>
+            <button id="adminHeaderBtn" class="btn btn-outline" onclick="openAdminModal()" title="Вход для модератора">🔐 Модерация</button>
+            <button class="btn" onclick="openAddModal()">+ Подать объявление</button>
+        </div>
+    </div>
+</header>
+
+<main class="container" style="padding: 0 16px;">
+    <div class="filters-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Поиск: дрова, база отдыха, рыбалка, трактор, молоко..." oninput="renderAds()">
+        
+        <select id="districtFilter" onchange="renderAds()">
+            <option value="all">🌍 Все районы</option>
+            <option value="Абанский район">📍 Абанский район</option>
+            <option value="Тасеевский район">📍 Тасеевский район</option>
+            <option value="Дзержинский район">📍 Дзержинский район</option>
+            <option value="Канск и окрестности">📍 Канск и окрестности</option>
+        </select>
+
+        <select id="sortFilter" onchange="renderAds()">
+            <option value="newest">🕒 Сначала новые</option>
+            <option value="cheap">💰 Сначала дешевле</option>
+        </select>
+    </div>
+
+    <div class="categories" id="categoryList">
+        <button class="cat-chip active" data-cat="all" onclick="selectCategory(this)">✨ Все рубрики</button>
+        <button class="cat-chip" data-cat="Путешествия и отдых" onclick="selectCategory(this)">🌲 Путешествия, турбазы, рыбалка</button>
+        <button class="cat-chip" data-cat="ЛПХ и продукты" onclick="selectCategory(this)">🌾 ЛПХ, мясо, молоко</button>
+        <button class="cat-chip" data-cat="Дрова, сено, уголь" onclick="selectCategory(this)">🪵 Дрова, сено, уголь</button>
+        <button class="cat-chip" data-cat="Спецтехника и услуги" onclick="selectCategory(this)">🚜 Трактор и услуги</button>
+        <button class="cat-chip" data-cat="Попутчики и грузы" onclick="selectCategory(this)">🚗 Попутчики / Доставка</button>
+        <button class="cat-chip" data-cat="Недвижимость" onclick="selectCategory(this)">🏠 Недвижимость</button>
+        <button class="cat-chip" data-cat="Авто и техника" onclick="selectCategory(this)">🔧 Авто и техника</button>
+        <button class="cat-chip" data-cat="Работа" onclick="selectCategory(this)">💼 Работа</button>
+        <button class="cat-chip" data-cat="Вещи и разное" onclick="selectCategory(this)">📦 Вещи и разное</button>
+    </div>
+
+    <div class="info-banner">
+        <div>💡 <strong>Общая доска и путеводитель восточных районов:</strong> размещайте объявления, туры на рыбалку, аренду домиков и ищите попутчиков на отдых!</div>
+        <span class="status-pill" id="dbStatusBadge">⏳ Подключение к базе...</span>
+    </div>
+
+    <div class="ads-grid" id="adsContainer">
+        <div class="empty-state">
+            <h3>Загрузка объявлений из облака...</h3>
+        </div>
+    </div>
+</main>
+
+<!-- Модальное окно добавления объявления -->
+<div class="modal-overlay" id="addModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>✨ Новое объявление</h3>
+            <button class="close-modal" onclick="closeModals()">&times;</button>
+        </div>
+        <form id="adForm" onsubmit="handleFormSubmit(event)">
+            <div class="form-group">
+                <label>Фотография (необязательно)</label>
+                <div class="photo-upload-box" onclick="document.getElementById('adPhotoInput').click()">
+                    📷 Нажмите, чтобы выбрать фото с телефона или компьютера
+                    <div style="font-size: 0.78rem; color: #64748b; margin-top: 3px;">Автоматически оптимизируется для быстрой отправки</div>
+                </div>
+                <input type="file" id="adPhotoInput" accept="image/*" style="display: none;" onchange="handlePhotoSelect(event)">
+                <div class="photo-preview-container" id="photoPreviewWrap">
+                    <img id="photoPreviewImg" src="" alt="Предпросмотр">
+                    <button type="button" class="remove-photo-btn" onclick="clearSelectedPhoto()">✕ Удалить</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Рубрика *</label>
+                <select id="adCategory" required>
+                    <option value="Путешествия и отдых">🌲 Путешествия, турбазы, рыбалка</option>
+                    <option value="ЛПХ и продукты">🌾 ЛПХ, мясо, молоко</option>
+                    <option value="Дрова, сено, уголь">🪵 Дрова, сено, уголь</option>
+                    <option value="Спецтехника и услуги">🚜 Трактор и услуги</option>
+                    <option value="Попутчики и грузы">🚗 Попутчики / Доставка</option>
+                    <option value="Недвижимость">🏠 Недвижимость</option>
+                    <option value="Авто и техника">🔧 Авто и техника</option>
+                    <option value="Работа">💼 Работа</option>
+                    <option value="Вещи и разное">📦 Вещи и разное</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Район *</label>
+                <select id="adDistrict" required>
+                    <option value="Абанский район">Абанский район</option>
+                    <option value="Тасеевский район">Тасеевский район</option>
+                    <option value="Дзержинский район">Дзержинский район</option>
+                    <option value="Канск и окрестности">Канск и окрестности</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Населённый пункт или место отдыха *</label>
+                <input type="text" id="adVillage" placeholder="Например: п. Абан, оз. Святое, р. Усолка, с. Тасеево" required>
+            </div>
+
+            <div class="form-group">
+                <label>Заголовок объявления *</label>
+                <input type="text" id="adTitle" placeholder="Например: Сдам гостевой домик с баней на берегу озера" required>
+            </div>
+
+            <div class="form-group">
+                <label>Цена (руб.) — оставьте 0, если договорная</label>
+                <input type="number" id="adPrice" value="0" min="0">
+            </div>
+
+            <div class="form-group">
+                <label>Описание *</label>
+                <textarea id="adDesc" rows="3" placeholder="Укажите подробности, маршрут, условия аренды или заброски..." required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Телефон или @ник в Telegram *</label>
+                <input type="text" id="adPhone" placeholder="+7 (9XX) XXX-XX-XX или @username" required>
+            </div>
+
+            <button type="submit" id="submitAdBtn" class="btn" style="width: 100%; font-size: 1.05rem;">🚀 Опубликовать для всех</button>
+        </form>
+    </div>
+</div>
+
+<!-- Модальное окно путеводителя: Куда съездить -->
+<div class="modal-overlay" id="travelModal">
+    <div class="modal" style="border-top-color: #0d9488;">
+        <div class="modal-header">
+            <h3 style="color: #0f766e;">🌲 Путешествия по востоку края</h3>
+            <button class="close-modal" onclick="closeModals()">&times;</button>
+        </div>
+        <p style="font-size: 0.9rem; color: #475569; margin-bottom: 14px;">
+            Идеи для отдыха выходного дня, рыбалки и маршрутов в Абанском, Тасеевском и Дзержинском районах:
+        </p>
+
+        <div class="travel-card-item">
+            <strong>🏞️ Святое озеро и лесные озёра (Абанский район)</strong>
+            Популярное место для летнего кемпинга, купания и отдыха с палатками в сосновом бору. Отличный вариант для семейного выезда на выходные.
+        </div>
+
+        <div class="travel-card-item">
+            <strong>🎣 Сплавы и рыбалка на реке Усолка (Тасеевский район)</strong>
+            Живописные берега, тихие плёсы и таёжные маршруты для любителей байдарок, лодок и рыбалки (щука, окунь, хариус в верховьях).
+        </div>
+
+        <div class="travel-card-item">
+            <strong>💧 Солёные озёра и целебные грязи (Дзержинский район)</strong>
+            Озеро Маслеево и окрестные водоёмы привлекают отдыхающих со всего восточного куста Красноярского края в летний сезон.
+        </div>
+
+        <div class="travel-card-item">
+            <strong>🏕️ Заброска в тайгу, сбор дикоросов и охота</strong>
+            В рубрике <em>«Путешествия, турбазы, рыбалка»</em> местные жители предлагают заброску на УАЗах и вездеходах, аренду бань и гостевых домов, а также поиск компании для поездок.
+        </div>
+
+        <button class="btn btn-travel" style="width: 100%; margin-top: 6px;" onclick="filterTravelAndClose()">
+            🔎 Посмотреть все объявления о путешествиях и отдыхе
+        </button>
+    </div>
+</div>
+
+<!-- Модальное окно модератора / администратора -->
+<div class="modal-overlay" id="adminModal">
+    <div class="modal" style="max-width: 400px;">
+        <div class="modal-header">
+            <h3>🛡️ Режим модерации</h3>
+            <button class="close-modal" onclick="closeModals()">&times;</button>
+        </div>
+        <div id="adminLoginSection">
+            <p style="font-size: 0.9rem; color: #475569; margin-bottom: 12px;">
+                Введите пароль администратора, чтобы на карточках появились кнопки удаления спама и устаревших объявлений.
+            </p>
+            <form onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label>Пароль администратора</label>
+                    <input type="password" id="adminPasswordInput" placeholder="Введите пароль..." required>
+                </div>
+                <button type="submit" id="adminVerifyBtn" class="btn" style="width: 100%;">Войти в режим модератора</button>
+            </form>
+        </div>
+        <div id="adminActiveSection" style="display: none;">
+            <div class="info-block" style="border-left-color: #10b981; background: #ecfdf5;">
+                ✅ <strong>Режим модератора активен.</strong><br>
+                На каждой карточке объявления теперь отображается красная кнопка <strong>«🗑 Удалить»</strong>.
+            </div>
+            <button type="button" class="btn" style="width: 100%; background: #64748b; box-shadow: none;" onclick="logoutAdmin()">Выйти из режима модерации</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно справочника -->
+<div class="modal-overlay" id="infoModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>📖 Полезный справочник районов</h3>
+            <button class="close-modal" onclick="closeModals()">&times;</button>
+        </div>
+        <div class="info-block">
+            <strong>🚌 Междугородние автобусы:</strong><br>
+            Рейсы Абан — Канск — Красноярск и Тасеево — Канск — Красноярск отправляются ежедневно. Уточняйте расписание в кассах автостанций.
+        </div>
+        <div class="info-block">
+            <strong>🏥 Экстренные службы:</strong><br>
+            Единый номер экстренных служб: <strong>112</strong><br>
+            Абанская РБ (регистратура): добавьте местный номер<br>
+            Тасеевская РБ (регистратура): добавьте местный номер
+        </div>
+        <div class="info-block">
+            <strong>💡 Совет для развития проекта:</strong><br>
+            Заполните этот раздел актуальным расписанием сельских маршруток, телефонами районных такси, МФЦ и ветслужбы — жители будут регулярно заходить на сайт.
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно просмотра фото -->
+<div class="modal-overlay" id="lightboxModal" onclick="closeModals()">
+    <img id="lightboxImg" class="lightbox-img" src="" alt="Фото объявления">
+</div>
+
+<footer>
+    <div class="container">
+        <strong>Восток-Доска</strong> — межрайонная доска объявлений и путеводитель: Абанский, Тасеевский и Дзержинский районы.<br>
+        Работает на Cloudflare Pages + D1<br>
+        <button class="footer-admin-link" onclick="openAdminModal()">Управление модерацией</button>
+    </div>
+</footer>
+
+<script>
+    const categoryStyles = {
+        "Путешествия и отдых": { accent: "#0d9488", badgeBg: "#ccfbf1", badgeColor: "#115e59", placeholderBg: "#f0fdfa", emoji: "🌲" },
+        "ЛПХ и продукты": { accent: "#10b981", badgeBg: "#d1fae5", badgeColor: "#065f46", placeholderBg: "#ecfdf5", emoji: "🌾" },
+        "Дрова, сено, уголь": { accent: "#f59e0b", badgeBg: "#fef3c7", badgeColor: "#92400e", placeholderBg: "#fffbeb", emoji: "🪵" },
+        "Спецтехника и услуги": { accent: "#f97316", badgeBg: "#ffedd5", badgeColor: "#9a3412", placeholderBg: "#fff7ed", emoji: "🚜" },
+        "Попутчики и грузы": { accent: "#06b6d4", badgeBg: "#cffafe", badgeColor: "#155e75", placeholderBg: "#ecfeff", emoji: "🚗" },
+        "Недвижимость": { accent: "#8b5cf6", badgeBg: "#ede9fe", badgeColor: "#5b21b6", placeholderBg: "#f5f3ff", emoji: "🏠" },
+        "Авто и техника": { accent: "#3b82f6", badgeBg: "#dbeafe", badgeColor: "#1e40af", placeholderBg: "#eff6ff", emoji: "🔧" },
+        "Работа": { accent: "#ec4899", badgeBg: "#fce7f3", badgeColor: "#9d174d", placeholderBg: "#fdf2f8", emoji: "💼" },
+        "Вещи и разное": { accent: "#6366f1", badgeBg: "#e0e7ff", badgeColor: "#3730a3", placeholderBg: "#eef2ff", emoji: "📦" }
+    };
+
+    let currentCategory = 'all';
+    let selectedPhotoBase64 = null;
+    let ads = [];
+    let adminPassword = sessionStorage.getItem('vostok_admin_pass') || '';
+
+    function updateAdminUI() {
+        const headerBtn = document.getElementById('adminHeaderBtn');
+        const loginSec = document.getElementById('adminLoginSection');
+        const activeSec = document.getElementById('adminActiveSection');
+
+        if (adminPassword) {
+            headerBtn.textContent = '🛡️ Модератор (ВКЛ)';
+            headerBtn.classList.add('btn-admin-active');
+            loginSec.style.display = 'none';
+            activeSec.style.display = 'block';
+        } else {
+            headerBtn.textContent = '🔐 Модерация';
+            headerBtn.classList.remove('btn-admin-active');
+            loginSec.style.display = 'block';
+            activeSec.style.display = 'none';
+        }
+    }
+
+    async function handleAdminLogin(e) {
+        e.preventDefault();
+        const input = document.getElementById('adminPasswordInput');
+        const btn = document.getElementById('adminVerifyBtn');
+        const pass = input.value.trim();
+        if (!pass) return;
+
+        btn.disabled = true;
+        btn.textContent = '⏳ Проверка пароля...';
+
+        try {
+            const response = await fetch('/api/ads', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Admin-Password': pass
+                },
+                body: JSON.stringify({ checkOnly: true })
+            });
+
+            if (response.status === 401 || response.status === 403) {
+                alert('Неверный пароль администратора!');
+                return;
+            }
+            if (!response.ok) {
+                const errData = await response.json().catch(() => ({}));
+                throw new Error(errData.error || 'Ошибка проверки пароля');
+            }
+
+            adminPassword = pass;
+            sessionStorage.setItem('vostok_admin_pass', pass);
+            input.value = '';
+            updateAdminUI();
+            closeModals();
+            renderAds();
+        } catch (err) {
+            alert('Ошибка: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Войти в режим модератора';
+        }
+    }
+
+    function logoutAdmin() {
+        adminPassword = '';
+        sessionStorage.removeItem('vostok_admin_pass');
+        updateAdminUI();
+        closeModals();
+        renderAds();
+    }
+
+    async function deleteAd(id, title) {
+        if (!adminPassword) return;
+        if (!confirm(`Удалить объявление «${title}» навсегда?`)) return;
+
+        try {
+            const response = await fetch('/api/ads', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Admin-Password': adminPassword
+                },
+                body: JSON.stringify({ id })
+            });
+
+            const result = await response.json();
+            if (!response.ok) {
+                if (response.status === 401 || response.status === 403) {
+                    logoutAdmin();
+                    alert('Сессия модератора истекла или пароль изменён. Войдите снова.');
+                    return;
+                }
+                throw new Error(result.error || 'Не удалось удалить объявление');
+            }
+
+            ads = ads.filter(item => item.id !== id);
+            document.getElementById('dbStatusBadge').textContent = `🟢 База онлайн (${ads.length})`;
+            renderAds();
+        } catch (err) {
+            alert('Ошибка при удалении: ' + err.message);
+        }
+    }
+
+    async function loadAdsFromCloud() {
+        const badge = document.getElementById('dbStatusBadge');
+        try {
+            const response = await fetch('/api/ads');
+            if (!response.ok) throw new Error('Ошибка сервера: ' + response.status);
+            const data = await response.json();
+            ads = Array.isArray(data) ? data : [];
+            badge.textContent = `🟢 База онлайн (${ads.length})`;
+            badge.style.color = '#166534';
+            renderAds();
+        } catch (err) {
+            console.error(err);
+            badge.textContent = '🟠 Ожидание настройки базы D1';
+            badge.style.color = '#9a3412';
+            document.getElementById('adsContainer').innerHTML = `
+                <div class="empty-state">
+                    <h3>База данных ещё не подключена или пуста</h3>
+                    <p style="margin-top: 8px;">Выполните шаги из инструкции, чтобы активировать общую базу D1.</p>
+                </div>
+            `;
+        }
+    }
+
+    function formatAdDate(isoString) {
+        if (!isoString) return 'Недавно';
+        const d = new Date(isoString);
+        if (isNaN(d.getTime())) return isoString;
+        return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderAds() {
+        const container = document.getElementById('adsContainer');
+        const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+        const district = document.getElementById('districtFilter').value;
+        const sort = document.getElementById('sortFilter').value;
+
+        let filtered = ads.filter(ad => {
+            const matchCat = currentCategory === 'all' || ad.category === currentCategory;
+            const matchDist = district === 'all' || ad.district === district;
+            const matchSearch = !searchQuery || 
+                (ad.title || '').toLowerCase().includes(searchQuery) || 
+                (ad.desc || '').toLowerCase().includes(searchQuery) ||
+                (ad.village || '').toLowerCase().includes(searchQuery);
+            return matchCat && matchDist && matchSearch;
+        });
+
+        if (sort === 'cheap') {
+            filtered = [...filtered].sort((a, b) => (a.price || 999999999) - (b.price || 999999999));
+        }
+
+        if (filtered.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <h3>Объявлений по вашему запросу пока нет</h3>
+                    <p style="margin-top: 8px;">Попробуйте сбросить фильтры или разместите своё объявление первым!</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = filtered.map(ad => {
+            const style = categoryStyles[ad.category] || { accent: "#4f46e5", badgeBg: "#eef2ff", badgeColor: "#4f46e5", placeholderBg: "#f1f5f9", emoji: "📌" };
+            const priceHtml = Number(ad.price) > 0 
+                ? `<div class="ad-price">${Number(ad.price).toLocaleString('ru-RU')} ₽</div>` 
+                : `<div class="ad-price negotiable">Цена договорная</div>`;
+
+            const mediaHtml = ad.photo 
+                ? `<div class="ad-photo-wrap" onclick="openLightbox('${ad.photo}')"><img src="${ad.photo}" alt="${escapeHtml(ad.title)}" loading="lazy"></div>`
+                : `<div class="ad-photo-placeholder" style="--placeholder-bg: ${style.placeholderBg};">${style.emoji}</div>`;
+
+            const adminDeleteBtn = adminPassword 
+                ? `<button class="delete-ad-btn" onclick="deleteAd(${ad.id}, '${escapeHtml(ad.title).replace(/'/g, "\'")}')">🗑 Удалить</button>`
+                : '';
+
+            return `
+                <div class="ad-card" style="--card-accent: ${style.accent};">
+                    <div>
+                        ${mediaHtml}
+                        <div class="ad-meta">
+                            <span class="ad-badge" style="--badge-bg: ${style.badgeBg}; --badge-color: ${style.badgeColor};">${escapeHtml(ad.category)}</span>
+                            <span>${escapeHtml(formatAdDate(ad.created_at))}</span>
+                        </div>
+                        <div class="ad-title">${escapeHtml(ad.title)}</div>
+                        ${priceHtml}
+                        <div class="ad-desc">${escapeHtml(ad.desc)}</div>
+                    </div>
+                    <div class="ad-footer">
+                        <div class="ad-loc-row">
+                            <div>
+                                <div class="ad-location">📍 ${escapeHtml(ad.village)}</div>
+                                <div class="ad-district">${escapeHtml(ad.district)}</div>
+                            </div>
+                            ${adminDeleteBtn}
+                        </div>
+                        <div id="contact-slot-${ad.id}">
+                            <button class="contact-btn" onclick="revealContact(${ad.id}, '${escapeHtml(ad.phone)}', '${escapeHtml(ad.title).replace(/'/g, "\'")}')">
+                                📞 Позвонить / Написать в мессенджер
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function revealContact(id, rawContact, adTitle) {
+        const slot = document.getElementById(`contact-slot-${id}`);
+        if (!slot) return;
+
+        const cleanContact = rawContact.trim();
+        const digits = cleanContact.replace(/\D/g, '');
+        const encodedText = encodeURIComponent(`Здравствуйте! Пишу по объявлению на Восток-Доске: "${adTitle}"`);
+
+        let buttonsHtml = '';
+
+        if (cleanContact.startsWith('@')) {
+            const username = cleanContact.slice(1);
+            buttonsHtml = `
+                <a href="https://t.me/${username}" target="_blank" rel="noopener" class="action-link link-tg">✈️ Написать в Telegram</a>
+            `;
+        } else if (digits.length >= 10) {
+            let normalizedPhone = digits;
+            if (normalizedPhone.length === 11 && normalizedPhone.startsWith('8')) {
+                normalizedPhone = '7' + normalizedPhone.slice(1);
+            } else if (normalizedPhone.length === 10) {
+                normalizedPhone = '7' + normalizedPhone;
+            }
+
+            buttonsHtml = `
+                <a href="tel:+${normalizedPhone}" class="action-link link-call">📞 Позвонить</a>
+                <a href="https://wa.me/${normalizedPhone}?text=${encodedText}" target="_blank" rel="noopener" class="action-link link-wa">💬 WhatsApp</a>
+                <a href="https://t.me/+${normalizedPhone}" target="_blank" rel="noopener" class="action-link link-tg">✈️ Telegram</a>
+            `;
+        } else {
+            buttonsHtml = `<div style="text-align:center; font-size:0.8rem; color:#64748b;">Скопируйте контакт выше для связи</div>`;
+        }
+
+        slot.innerHTML = `
+            <div class="contact-actions-box">
+                <div class="contact-number-display">${escapeHtml(cleanContact)}</div>
+                <div class="action-links-grid">
+                    ${buttonsHtml}
+                </div>
+            </div>
+        `;
+    }
+
+    function handlePhotoSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxW = 640;
+                const scale = img.width > maxW ? maxW / img.width : 1;
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
+
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                selectedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.72);
+                document.getElementById('photoPreviewImg').src = selectedPhotoBase64;
+                document.getElementById('photoPreviewWrap').style.display = 'block';
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearSelectedPhoto() {
+        selectedPhotoBase64 = null;
+        document.getElementById('adPhotoInput').value = '';
+        document.getElementById('photoPreviewWrap').style.display = 'none';
+        document.getElementById('photoPreviewImg').src = '';
+    }
+
+    function selectCategory(btn) {
+        document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = btn.dataset.cat;
+        renderAds();
+    }
+
+    function filterTravelAndClose() {
+        closeModals();
+        const travelChip = document.querySelector('.cat-chip[data-cat="Путешествия и отдых"]');
+        if (travelChip) {
+            selectCategory(travelChip);
+            travelChip.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+    }
+
+    function openAddModal() {
+        document.getElementById('addModal').classList.add('open');
+    }
+
+    function openTravelModal() {
+        document.getElementById('travelModal').classList.add('open');
+    }
+
+    function openAdminModal() {
+        updateAdminUI();
+        document.getElementById('adminModal').classList.add('open');
+    }
+
+    function openInfoModal() {
+        document.getElementById('infoModal').classList.add('open');
+    }
+
+    function openLightbox(src) {
+        document.getElementById('lightboxImg').src = src;
+        document.getElementById('lightboxModal').classList.add('open');
+    }
+
+    function closeModals() {
+        document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+    }
+
+    async function handleFormSubmit(e) {
+        e.preventDefault();
+        const btn = document.getElementById('submitAdBtn');
+        btn.disabled = true;
+        btn.textContent = '⏳ Публикуем в облако...';
+
+        const payload = {
+            category: document.getElementById('adCategory').value,
+            district: document.getElementById('adDistrict').value,
+            village: document.getElementById('adVillage').value,
+            title: document.getElementById('adTitle').value,
+            price: Number(document.getElementById('adPrice').value) || 0,
+            desc: document.getElementById('adDesc').value,
+            phone: document.getElementById('adPhone').value,
+            photo: selectedPhotoBase64
+        };
+
+        try {
+            const response = await fetch('/api/ads', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.error || 'Не удалось сохранить объявление');
+            }
+
+            e.target.reset();
+            clearSelectedPhoto();
+            closeModals();
+            await loadAdsFromCloud();
+        } catch (err) {
+            alert('Ошибка при публикации: ' + err.message);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = '🚀 Опубликовать для всех';
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = String(text ?? '');
+        return div.innerHTML;
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) closeModals();
+        });
+    });
+
+    updateAdminUI();
+    loadAdsFromCloud();
+</script>
+
+</body>
+</html>
