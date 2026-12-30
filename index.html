@@ -71,13 +71,77 @@
     .contact-pill { background:var(--primary-light); color:var(--primary-hover); border:1px solid var(--primary-soft); padding:6px 10px; border-radius:8px; font-size:13px; font-weight:600; }
     .contact-pill a { color:var(--primary); text-decoration:none; border-bottom:1.5px dashed var(--primary); font-weight:700; }
     .contact-pill a:hover { border-bottom-style:solid; color:var(--primary-hover); }
-    dialog { border:none; border-radius:16px; padding:0; max-width:680px; width:95%; box-shadow:0 24px 60px rgba(0,0,0,.28); background:var(--surface); max-height:92vh; overflow:hidden; }
+
+    /* === КАСКАДНЫЙ ВЫБОР КАТЕГОРИИ ПРИ ПОДАЧЕ (КАК НА СКРИНШОТЕ) === */
+    dialog { border:none; border-radius:16px; padding:0; max-width:980px; width:96%; box-shadow:0 24px 60px rgba(0,0,0,.28); background:var(--surface); max-height:92vh; overflow:hidden; }
     dialog::backdrop { background:rgba(17,24,39,.65); }
     .modal-shell { display:flex; flex-direction:column; max-height:92vh; }
     .modal-head { display:flex; justify-content:space-between; align-items:center; padding:18px 24px; border-bottom:1px solid var(--border); background:#fff; }
-    .modal-head h3 { margin:0; font-size:20px; font-weight:800; }
-    .close-btn { background:#f3f4f6; border:none; width:32px; height:32px; border-radius:50%; font-size:16px; cursor:pointer; }
+    .modal-head h3 { margin:0; font-size:22px; font-weight:800; }
+    .close-btn { background:#f3f4f6; border:none; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; }
     .modal-scroll-body { padding:20px 24px 28px; overflow-y:auto; }
+
+    .cascade-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+    .cascade-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .cascade-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.12s;
+    }
+    .cascade-item:hover {
+      background: #f2f4f3;
+    }
+    .cascade-item.selected {
+      background: #e9ecea;
+      font-weight: 600;
+      color: #111827;
+    }
+    .cascade-arrow {
+      color: #6b7280;
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .chosen-path-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-soft);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .chosen-path-text {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--primary-hover);
+    }
+
     .form-section { margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid #eef2ef; }
     .form-section-title { font-size:16px; font-weight:800; color:var(--primary); margin:0 0 12px; }
     .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -86,9 +150,6 @@
     .form-group label { display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:5px; }
     .label-hint { font-weight:400; color:var(--muted); font-size:12px; }
     .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; }
-    .pill-radio-group { display:flex; flex-wrap:wrap; gap:8px; }
-    .pill-radio { padding:8px 14px; border:1px solid var(--border); border-radius:999px; background:#f9fafb; font-size:13.5px; font-weight:600; cursor:pointer; }
-    .pill-radio.active { background:var(--primary); border-color:var(--primary); color:#fff; }
     .price-input-wrap { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
     .price-input-wrap input { max-width:190px; font-weight:700; font-size:16px; }
     .price-quick-btn { padding:9px 12px; border:1px solid var(--border); background:var(--primary-light); color:var(--primary-hover); border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; }
@@ -171,30 +232,23 @@
 
   <dialog id="modal-add">
     <div class="modal-shell">
-      <div class="modal-head"><h3>Разместить объявление</h3><button type="button" class="close-btn" onclick="closeModal('modal-add')">✕</button></div>
+      <div class="modal-head"><h3 id="addModalTitle">Новое объявление</h3><button type="button" class="close-btn" onclick="closeModal('modal-add')">✕</button></div>
       <div class="modal-scroll-body">
-        <form id="fullAdForm" onsubmit="submitAd(event)">
-          <div class="form-section">
-            <h4 class="form-section-title">1. Категория и тип предложения</h4>
-            <div class="form-group">
-              <label>Что вы предлагаете?</label>
-              <div class="pill-radio-group" id="dealTypeGroup">
-                <button type="button" class="pill-radio active" data-val="Продам" onclick="setDealType(this)">Продам</button>
-                <button type="button" class="pill-radio" data-val="Услуги" onclick="setDealType(this)">Услуги</button>
-                <button type="button" class="pill-radio" data-val="Работа" onclick="setDealType(this)">Работа</button>
-                <button type="button" class="pill-radio" data-val="Отдам даром" onclick="setDealType(this)">Отдам даром</button>
-                <button type="button" class="pill-radio" data-val="Куплю" onclick="setDealType(this)">Куплю</button>
-                <button type="button" class="pill-radio" data-val="Сниму" onclick="setDealType(this)">Сниму</button>
-              </div>
-            </div>
-            <div class="form-row-2">
-              <div class="form-group"><label for="adCategory">Основная рубрика *</label><select id="adCategory" onchange="onCategoryChange()" required></select></div>
-              <div class="form-group"><label for="adSubcategory">Подкатегория *</label><select id="adSubcategory" required></select></div>
-            </div>
+
+        <!-- ШАГ 1: КАСКАДНЫЙ ВЫБОР КАТЕГОРИИ ПО КОЛОНКАМ -->
+        <div id="cascadeStepBox">
+          <div class="cascade-columns" id="cascadeColumns"></div>
+        </div>
+
+        <!-- ШАГ 2: АНКЕТА ОБЪЯВЛЕНИЯ (ПОЯВЛЯЕТСЯ ПОСЛЕ ВЫБОРА ВЕТКИ) -->
+        <form id="fullAdForm" class="hidden-block" onsubmit="submitAd(event)">
+          <div class="chosen-path-bar">
+            <span class="chosen-path-text" id="chosenPathText">Категория</span>
+            <button type="button" class="btn" onclick="resetCascadeToStep1()">Изменить категорию</button>
           </div>
 
           <div class="form-section">
-            <h4 class="form-section-title" id="sec2Title">2. Внешний вид и описание</h4>
+            <h4 class="form-section-title" id="sec2Title">1. Внешний вид и описание</h4>
             <div class="form-group">
               <label for="adTitle"><span>Название объявления *</span><span class="label-hint"><span id="titleCounter">0</span>/80</span></label>
               <input type="text" id="adTitle" maxlength="80" oninput="document.getElementById('titleCounter').textContent=this.value.length" required>
@@ -242,7 +296,7 @@
               </div>
             </div>
 
-            <div class="form-group" id="photoSectionGroup">
+            <div class="form-group">
               <label><span>Фотографии (до 3 шт., сжимаются автоматически)</span><span class="label-hint" id="photoStatusHint">Первое фото — главное</span></label>
               <div class="photo-grid-upload" id="photoSlotsGrid">
                 <div class="photo-slot" id="slot-0" onclick="triggerSlotUpload(0)"><span style="font-size:22px;">📷</span><span style="font-size:12px; font-weight:600; color:var(--primary-hover);">Главное фото</span></div>
@@ -259,7 +313,7 @@
           </div>
 
           <div class="form-section">
-            <h4 class="form-section-title" id="sec3Title">3. Цена</h4>
+            <h4 class="form-section-title" id="sec3Title">2. Цена</h4>
             <div class="form-group">
               <label for="adPrice" id="priceLabel">Стоимость в рублях</label>
               <div class="price-input-wrap">
@@ -272,7 +326,7 @@
           </div>
 
           <div class="form-section">
-            <h4 class="form-section-title" id="sec4Title">4. Место сделки</h4>
+            <h4 class="form-section-title" id="sec4Title">3. Место сделки</h4>
             <div class="form-row-2">
               <div class="form-group"><label for="adDistrict">Район *</label><select id="adDistrict" required></select></div>
               <div class="form-group"><label for="adPlace">Населённый пункт / ориентир *</label><input type="text" id="adPlace" required></div>
@@ -280,7 +334,7 @@
           </div>
 
           <div class="form-section">
-            <h4 class="form-section-title">5. Контакты для связи</h4>
+            <h4 class="form-section-title">4. Контакты для связи</h4>
             <div class="form-row-2">
               <div class="form-group"><label for="adSellerName">Контактное лицо</label><input type="text" id="adSellerName" maxlength="40"></div>
               <div class="form-group">
@@ -315,34 +369,136 @@
   <dialog id="modal-photo" onclick="closeModal('modal-photo')">
     <img id="fullPhotoImg" src="" alt="Фото объявления">
   </dialog>
-     <script>
+  <script>
     var API_URL = "https://" + "valora-ads-api.ramodom-realestate.workers.dev";
     var DISTRICTS_DATA = [
       { name: "Все районы", sub: "Абанский, Тасеевский, Дзержинский, Канск" },
       { name: "Абанский район", sub: "п. Абан, Самойловка, Долгий Мост и др." },
       { name: "Тасеевский район", sub: "с. Тасеево, Фаначет, р. Усолка и др." },
       { name: "Дзержинский район", sub: "с. Дзержинское, Денисово, Орловка и др." },
-      { name: "Канский район", sub: "г. Канск, Филимоново, Чечеул и др." }
+      { name: "Канск и окрестности", sub: "г. Канск, Филимоново, Чечеул и др." }
     ];
     var CATEGORY_TREE = [
       { name: "Дрова и уголь", icon: "🪵", groups: [{ title: "Твёрдое топливо", items: ["Дрова берёзовые", "Дрова сосновые и лиственница", "Уголь, горбыль и опилки"] }], services: ["Подать объявление о доставке", "Показать предложения в Абане", "Показать предложения в Тасеево"] },
       { name: "ЛПХ и продукты", icon: "🌾", groups: [{ title: "Молоко и мясо", items: ["Домашнее молоко, сметана, творог", "Мясо, птица, домашние яйца", "Мёд и продукты пчеловодства"] }, { title: "Огород, зерно и дикоросы", items: ["Картофель, овощи, корнеплоды", "Зерно, фураж, комбикорм", "Ягоды, грибы, орех, саженцы"] }], services: ["Разместить продукцию ЛПХ", "Свежие предложения за сегодня"] },
-      { name: "Услуги", icon: "", groups: [{ title: "Техника и участок", items: ["Вспашка огородов и покос", "Уборка и вывоз снега", "Распиловка и колка дров"] }, { title: "Стройка и быт", items: ["Ремонт печей и электрики", "Строительство бань и заборов", "Бурение скважин и септики"] }], services: ["Предложить услуги техники", "Найти мастера в районе"] },
+      { name: "Услуги", icon: "🚜", groups: [{ title: "Техника и участок", items: ["Вспашка огородов и покос", "Уборка и вывоз снега", "Распиловка и колка дров"] }, { title: "Стройка и быт", items: ["Ремонт печей и электрики", "Строительство бань и заборов", "Бурение скважин и септики"] }], services: ["Предложить услуги техники", "Найти мастера в районе"] },
       { name: "Недвижимость", icon: "🏡", groups: [{ title: "Купить жильё", items: ["Дома, дачи и коттеджи", "Квартиры в райцентрах", "Земельные участки и паи"] }, { title: "Снять и коммерция", items: ["Снять дом или квартиру", "Посуточно для гостей и командировок", "Гаражи, склады и базы"] }], services: ["Разместить объект", "Смотреть объекты в Канске"] },
       { name: "Авто и техника", icon: "⚙️", groups: [{ title: "Транспорт", items: ["Легковые автомобили", "УАЗ, Нива и внедорожники", "Мототехника, снегоходы, лодки"] }, { title: "Спецтехника и запчасти", items: ["Тракторы и сельхозтехника", "Грузовики и прицепы", "Шины, диски и запчасти"] }], services: ["Продать технику", "Показать недорогие варианты"] },
       { name: "Путешествия и рыбалка", icon: "🎣", groups: [{ title: "Рыбалка и тайга", items: ["Заброска на Усолку и Бирюсу", "Аренда лодок и моторов", "Снасти и снаряжение"] }, { title: "Отдых на природе", items: ["Аренда бань и гостевых домов", "Базы отдыха и заимки", "Туры выходного дня"] }], services: ["Добавить базу или маршрут", "Все предложения по реке Усолка"] },
-      { name: "Попутчики", icon: "🚗", groups: [{ title: "Поездки между районами", items: ["Абан — Канск — Красноярск", "Тасеево — Канск — Красноярск", "Дзержинское — Канск"] }, { title: "Грузоперевозки", items: ["Доставка грузов и мебели", "Эвакуатор и буксировка", "Передача посылок"] }], services: ["Найти попутчика", "Разместить рейс"] },
+      { name: "Попутчики и доставка", icon: "🚗", groups: [{ title: "Поездки между районами", items: ["Абан — Канск — Красноярск", "Тасеево — Канск — Красноярск", "Дзержинское — Канск"] }, { title: "Грузоперевозки", items: ["Доставка грузов и мебели", "Эвакуатор и буксировка", "Передача посылок"] }], services: ["Найти попутчика", "Разместить рейс"] },
       { name: "Работа", icon: "💼", groups: [{ title: "Вакансии", items: ["Водители и трактористы", "Лесозаготовка и пилорамы", "Торговля, сфера услуг, вахта"] }, { title: "Подработка", items: ["Разовая помощь по хозяйству", "Резюме соискателей"] }], services: ["Разместить вакансию", "Свежие вакансии районов"] },
       { name: "Разное", icon: "📌", groups: [{ title: "Для дома и семьи", items: ["Мебель и бытовая техника", "Одежда и детские товары", "Стройматериалы и пиломатериал"] }, { title: "Сообщество", items: ["Отдам даром", "Бюро находок и потеряшки"] }], services: ["Подать объявление бесплатно"] }
     ];
+
+    /* === ДЕРЕВО КАСКАДНОГО ВЫБОРА ДЛЯ ПОДАЧИ ОБЪЯВЛЕНИЯ === */
+    var POST_CASCADE_TREE = [
+      {
+        label: "Недвижимость", category: "Недвижимость",
+        children: [
+          { label: "Квартиры", children: [
+            { label: "Продам", deal: "Продам", children: [{ label: "Вторичка" }, { label: "Новостройка" }] },
+            { label: "Сдам", deal: "Сдам", children: [{ label: "На длительный срок" }, { label: "Посуточно" }] },
+            { label: "Куплю", deal: "Куплю" },
+            { label: "Сниму", deal: "Сниму" }
+          ]},
+          { label: "Дома, дачи, коттеджи", children: [
+            { label: "Продам", deal: "Продам" },
+            { label: "Сдам", deal: "Сдам", children: [{ label: "На длительный срок" }, { label: "Посуточно" }] },
+            { label: "Куплю", deal: "Куплю" },
+            { label: "Сниму", deal: "Сниму" }
+          ]},
+          { label: "Земельные участки", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] },
+          { label: "Гаражи и машиноместа", children: [{ label: "Продам", deal: "Продам" }, { label: "Сдам", deal: "Сдам" }, { label: "Сниму", deal: "Сниму" }] },
+          { label: "Коммерческая недвижимость", children: [{ label: "Продам", deal: "Продам" }, { label: "Сдам", deal: "Сдам" }, { label: "Сниму", deal: "Сниму" }] }
+        ]
+      },
+      {
+        label: "Дрова и уголь", category: "Дрова и уголь",
+        children: [
+          { label: "Дрова берёзовые", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] },
+          { label: "Дрова сосновые и лиственница", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] },
+          { label: "Уголь, горбыль и опилки", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] }
+        ]
+      },
+      {
+        label: "ЛПХ и продукты", category: "ЛПХ и продукты",
+        children: [
+          { label: "Домашнее молоко, сметана, творог", deal: "Продам" },
+          { label: "Мясо, птица, домашние яйца", deal: "Продам" },
+          { label: "Мёд и продукты пчеловодства", deal: "Продам" },
+          { label: "Картофель, овощи, корнеплоды", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] },
+          { label: "Зерно, фураж, комбикорм", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] },
+          { label: "Ягоды, грибы, орех, саженцы", deal: "Продам" }
+        ]
+      },
+      {
+        label: "Услуги", category: "Услуги", deal: "Услуги",
+        children: [
+          { label: "Вспашка огородов и покос" },
+          { label: "Уборка и вывоз снега" },
+          { label: "Распиловка и колка дров" },
+          { label: "Ремонт печей и электрики" },
+          { label: "Строительство бань и заборов" },
+          { label: "Бурение скважин и септики" }
+        ]
+      },
+      {
+        label: "Авто и техника", category: "Авто и техника",
+        children: [
+          { label: "Легковые автомобили", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] },
+          { label: "УАЗ, Нива и внедорожники", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] },
+          { label: "Мототехника, снегоходы, лодки", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] },
+          { label: "Тракторы и сельхозтехника", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] },
+          { label: "Грузовики, прицепы и запчасти", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] }
+        ]
+      },
+      {
+        label: "Работа", category: "Работа", deal: "Работа",
+        children: [
+          { label: "Вакансия (ищу сотрудника)", children: [{ label: "Водители и трактористы" }, { label: "Лесозаготовка и пилорамы" }, { label: "Торговля, услуги, производство" }] },
+          { label: "Резюме (ищу работу)" },
+          { label: "Разовая подработка" }
+        ]
+      },
+      {
+        label: "Путешествия и рыбалка", category: "Путешествия и рыбалка",
+        children: [
+          { label: "Заброска на Усолку и Бирюсу", deal: "Услуги" },
+          { label: "Аренда бань и гостевых домов", deal: "Услуги" },
+          { label: "Аренда лодок и моторов", deal: "Услуги" },
+          { label: "Снасти и снаряжение", deal: "Продам" }
+        ]
+      },
+      {
+        label: "Попутчики и доставка", category: "Попутчики и доставка", deal: "Услуги",
+        children: [
+          { label: "Абан — Канск — Красноярск" },
+          { label: "Тасеево — Канск — Красноярск" },
+          { label: "Дзержинское — Канск" },
+          { label: "Грузоперевозки и доставка по району" }
+        ]
+      },
+      {
+        label: "Разное", category: "Разное",
+        children: [
+          { label: "Мебель и бытовая техника", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] },
+          { label: "Стройматериалы и пиломатериал", children: [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }] },
+          { label: "Одежда и детские товары", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] },
+          { label: "Бюро находок и потеряшки", deal: "Отдам даром" }
+        ]
+      }
+    ];
+
     var DEMO_ADS = [
       { id: "demo-1", category: "Дрова и уголь", district: "Абанский район", place: "п. Абан", title: "Дрова берёзовые колотые с доставкой", price: 2500, desc: "Сухая берёза, честный объём, привезём в день заказа по району.", contact: "+7 (902) 000-11-22", icon: "🪵", image_url: "", dealType: "Продам", tags: ["Дрова берёзовые", "Доставка по району"], created: 1735500000 },
       { id: "demo-2", category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка", title: "Заброска на рыбалку и аренда бани", price: 0, desc: "Доставка до таёжных стоянок на УАЗе, ночлег и баня на берегу.", contact: "@taiga_usolka", icon: "🎣", image_url: "", dealType: "Услуги", tags: ["Заброска на Усолку и Бирюсу"], created: 1735510000 },
       { id: "demo-3", category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское", title: "Домашнее молоко, сметана и творог", price: 350, desc: "Свежая утренняя молочная продукция со своего подворья.", contact: "+7 (913) 000-33-44", icon: "🌾", image_url: "", dealType: "Продам", tags: ["Свежее / Своего хозяйства"], created: 1735520000 }
     ];
+
     var selectedDistrict = "Все районы", selectedCategory = "Все рубрики", selectedSubQuery = "";
     var hoveredMegaCat = CATEGORY_TREE[0].name, isModerator = false, modPassword = "";
-    var selectedDealType = "Продам", photoSlots = ["", "", ""], activeSlotIndex = 0, ads = [];
+    var cascadePath = [], finalPostCategory = "Дрова и уголь", finalPostDeal = "Продам", finalPostTags = [];
+    var photoSlots = ["", "", ""], activeSlotIndex = 0, ads = [];
 
     function escapeHtml(str) { return String(str || "").replace(/[&<>"]/g, function(s) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[s]; }); }
     function escapeAttr(str) { return String(str || "").replace(/['"\\]/g, ""); }
@@ -362,79 +518,92 @@
       var f = CATEGORY_TREE.find(function(c) { return c.name === catName; });
       return f ? f.icon : "📌";
     }
-    function highlightDealBtn(val) {
-      selectedDealType = val;
-      document.querySelectorAll("#dealTypeGroup .pill-radio").forEach(function(b) {
-        b.classList.toggle("active", b.dataset.val === val);
-      });
-    }
     function openAddModal(preCat) {
-      if (preCat && preCat !== "Все рубрики") document.getElementById("adCategory").value = preCat;
-      else if (selectedCategory !== "Все рубрики") document.getElementById("adCategory").value = selectedCategory;
+      cascadePath = [];
+      if (preCat && preCat !== "Все рубрики") {
+        var idx = POST_CASCADE_TREE.findIndex(function(n) { return n.category === preCat; });
+        if (idx !== -1) cascadePath = [idx];
+      }
       if (selectedDistrict !== "Все районы") document.getElementById("adDistrict").value = selectedDistrict;
-      onCategoryChange();
+      resetCascadeToStep1();
+      renderCascadeColumns();
       openModal("modal-add");
     }
-    function syncFormFieldsVisibility() {
-      var catName = document.getElementById("adCategory").value;
-      var isJob = (selectedDealType === "Работа" || catName === "Работа");
-      var isService = (selectedDealType === "Услуги" || catName === "Трактор и услуги" || catName === "Попутчики и доставка");
+    function resetCascadeToStep1() {
+      document.getElementById("cascadeStepBox").classList.remove("hidden-block");
+      document.getElementById("fullAdForm").classList.add("hidden-block");
+      document.getElementById("addModalTitle").textContent = "Новое объявление";
+    }
+    function renderCascadeColumns() {
+      var box = document.getElementById("cascadeColumns");
+      box.innerHTML = "";
+      var levelItems = POST_CASCADE_TREE;
+      for (var level = 0; level <= cascadePath.length; level++) {
+        if (!levelItems || !levelItems.length) break;
+        var col = document.createElement("div");
+        col.className = "cascade-col";
+        (function(lvl, items) {
+          items.forEach(function(node, idx) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "cascade-item" + (cascadePath[lvl] === idx ? " selected" : "");
+            btn.innerHTML = '<span>' + escapeHtml(node.label) + '</span><span class="cascade-arrow">›</span>';
+            btn.onclick = function() {
+              cascadePath = cascadePath.slice(0, lvl);
+              cascadePath[lvl] = idx;
+              if (node.children && node.children.length) {
+                renderCascadeColumns();
+              } else {
+                renderCascadeColumns();
+                finishCascadeSelection();
+              }
+            };
+            col.appendChild(btn);
+          });
+        })(level, levelItems);
+        box.appendChild(col);
+        var chosenIdx = cascadePath[level];
+        if (chosenIdx !== undefined && levelItems[chosenIdx]) {
+          levelItems = levelItems[chosenIdx].children;
+        } else {
+          break;
+        }
+      }
+    }
+    function finishCascadeSelection() {
+      var curList = POST_CASCADE_TREE;
+      var labels = [];
+      var cat = "Разное";
+      var deal = "Продам";
+      for (var i = 0; i < cascadePath.length; i++) {
+        var node = curList[cascadePath[i]];
+        if (!node) break;
+        labels.push(node.label);
+        if (node.category) cat = node.category;
+        if (node.deal) deal = node.deal;
+        curList = node.children || [];
+      }
+      finalPostCategory = cat;
+      finalPostDeal = deal;
+      finalPostTags = labels.slice(1).filter(function(l) { return l !== deal; });
+
+      document.getElementById("chosenPathText").textContent = labels.join(" › ");
+      document.getElementById("addModalTitle").textContent = labels[0] || "Новое объявление";
+      document.getElementById("cascadeStepBox").classList.add("hidden-block");
+      document.getElementById("fullAdForm").classList.remove("hidden-block");
+
+      var isJob = (deal === "Работа" || cat === "Работа");
+      var isService = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
       document.getElementById("goodsParamsRow").classList.toggle("hidden-block", isJob || isService);
       document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
       document.getElementById("freePresetBtn").classList.toggle("hidden-block", isJob);
-      document.getElementById("sec2Title").textContent = isJob ? "2. Условия работы и описание" : "2. Внешний вид и описание";
-      document.getElementById("sec3Title").textContent = isJob ? "3. Зарплата" : "3. Цена";
+      document.getElementById("sec2Title").textContent = isJob ? "1. Условия работы и описание" : "1. Внешний вид и описание";
+      document.getElementById("sec3Title").textContent = isJob ? "2. Зарплата" : "2. Цена";
       document.getElementById("priceLabel").textContent = isJob ? "Зарплата в рублях" : "Стоимость в рублях";
-      document.getElementById("sec4Title").textContent = isJob ? "4. Место работы" : "4. Место сделки";
-    }
-    function setDealType(btn) {
-      var val = btn.dataset.val;
-      highlightDealBtn(val);
-      var catSelect = document.getElementById("adCategory");
-      if (val === "Работа") {
-        catSelect.value = "Работа";
-        updateFormSubcategories();
-      } else if (val === "Услуги") {
-        if (catSelect.value !== "Услуги" && catSelect.value !== "Попутчики и доставка" && catSelect.value !== "Путешествия и рыбалка") {
-          catSelect.value = "Услуги";
-          updateFormSubcategories();
-        }
-      } else if (val === "Сниму") {
-        catSelect.value = "Недвижимость";
-        updateFormSubcategories();
-        document.getElementById("adSubcategory").value = "Снять дом или квартиру";
-      } else {
-        if (catSelect.value === "Работа" || catSelect.value === "Услуги") {
-          catSelect.value = "Дрова и уголь";
-          updateFormSubcategories();
-        }
-        if (val === "Отдам даром") setPricePreset(0, "Бесплатно");
-      }
-      syncFormFieldsVisibility();
-    }
-    function onCategoryChange() {
-      var catName = document.getElementById("adCategory").value;
-      if (catName === "Работа") highlightDealBtn("Работа");
-      else if (catName === "Услуги") highlightDealBtn("Услуги");
-      else if (selectedDealType === "Работа" || selectedDealType === "Услуги") highlightDealBtn("Продам");
-      updateFormSubcategories();
-      syncFormFieldsVisibility();
+      document.getElementById("sec4Title").textContent = isJob ? "3. Место работы" : "3. Место сделки";
+      if (deal === "Отдам даром") setPricePreset(0, "Бесплатно");
     }
     function setPricePreset(val, label) { document.getElementById("adPrice").value = val; document.getElementById("priceModeHint").textContent = "Выбрано: " + label; }
-    function updateFormSubcategories() {
-      var catName = document.getElementById("adCategory").value;
-      var subSelect = document.getElementById("adSubcategory");
-      subSelect.innerHTML = "";
-      var catObj = CATEGORY_TREE.find(function(c) { return c.name === catName; });
-      if (catObj) {
-        catObj.groups.forEach(function(group) {
-          var og = document.createElement("optgroup");
-          og.label = group.title;
-          group.items.forEach(function(item) { og.appendChild(new Option(item, item)); });
-          subSelect.appendChild(og);
-        });
-      }
-    }
     function triggerSlotUpload(i) { activeSlotIndex = i; document.getElementById("multiPhotoInput").click(); }
     function compressImageFile(file, maxSide, quality) {
       return new Promise(function(resolve, reject) {
@@ -527,7 +696,7 @@
     }
     function initUI() {
       var catGrid = document.getElementById("viCatGrid"), distList = document.getElementById("districtModalList");
-      var adCat = document.getElementById("adCategory"), adDist = document.getElementById("adDistrict");
+      var adDist = document.getElementById("adDistrict");
       DISTRICTS_DATA.forEach(function(d) {
         var btn = document.createElement("button");
         btn.type = "button";
@@ -547,10 +716,7 @@
         card.innerHTML = '<span class="cat-icon">' + c.icon + '</span><span class="cat-name">' + escapeHtml(c.name) + '</span>';
         card.onclick = function() { selectCategory(c.name, ""); };
         catGrid.appendChild(card);
-        if (c.name !== "Все рубрики") adCat.add(new Option(c.name, c.name));
       });
-      updateFormSubcategories();
-      syncFormFieldsVisibility();
       renderMegaMenuLeft();
       renderMegaMenuRight(hoveredMegaCat);
       loadAds();
@@ -647,16 +813,16 @@
     async function submitAd(e) {
       e.preventDefault();
       var form = e.target, btn = form.querySelector('button[type="submit"]'), orig = btn.textContent;
-      var catName = document.getElementById("adCategory").value;
-      var isJob = (selectedDealType === "Работа" || catName === "Работа");
-      var isService = (selectedDealType === "Услуги" || catName === "Трактор и услуги" || catName === "Попутчики и доставка");
+      var catName = finalPostCategory;
+      var deal = finalPostDeal;
+      var isJob = (deal === "Работа" || catName === "Работа");
+      var isService = (deal === "Услуги" || catName === "Услуги" || catName === "Попутчики и доставка");
       var place = document.getElementById("adPlace").value.trim();
-      var subcat = document.getElementById("adSubcategory").value;
       var rawDesc = document.getElementById("adDesc").value.trim();
       var sName = document.getElementById("adSellerName").value.trim();
       var cMethod = document.getElementById("adContactMethod").value;
       var rawContact = document.getElementById("adContact").value.trim();
-      var meta = [place, selectedDealType, subcat];
+      var meta = [place, deal].concat(finalPostTags);
       if (isJob) { meta.push(document.getElementById("adJobSchedule").value); meta.push(document.getElementById("adJobExperience").value); }
       else if (!isService) {
         var cond = document.getElementById("adCondition").value, deliv = document.getElementById("adDelivery").value;
@@ -681,7 +847,7 @@
           form.reset(); photoSlots = ["", "", ""]; renderPhotoSlots();
           document.getElementById("titleCounter").textContent = "0";
           document.getElementById("photoStatusHint").textContent = "Первое фото — главное";
-          syncFormFieldsVisibility(); closeModal("modal-add"); await loadAds();
+          closeModal("modal-add"); await loadAds();
         } else { alert(result.error || "Ошибка публикации."); }
       } catch (err) { alert("Ошибка соединения с сервером."); }
       finally { btn.disabled = false; btn.textContent = orig; }
