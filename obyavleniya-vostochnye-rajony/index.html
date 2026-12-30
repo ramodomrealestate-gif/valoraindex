@@ -385,6 +385,7 @@
   let selectedDistrict = "Все районы";
   let selectedCategory = "Все рубрики";
   let isModerator = false;
+  let modPassword = "";
   let ads = [];
 
   function escapeHtml(str) {
@@ -401,7 +402,6 @@
 
       if (data.ok && Array.isArray(data.ads) && data.ads.length > 0) {
         ads = data.ads.map(item => {
-          // Извлекаем населенный пункт, если он записан в формате "[п. Абан] Текст..."
           let place = "";
           let cleanDesc = item.description || "";
           const placeMatch = cleanDesc.match(/^\[(.*?)\]\s*(.*)$/s);
@@ -511,7 +511,7 @@
           <p class="card-desc">${escapeHtml(ad.desc)}</p>
           <div class="card-footer">
             <span class="contact-pill">${escapeHtml(ad.contact)}</span>
-            ${isModerator ? `<button class="btn btn-danger" onclick="deleteAd('${ad.id}')">🗑 Скрыть</button>` : ""}
+            ${isModerator ? `<button class="btn btn-danger" onclick="deleteAd('${ad.id}')">🗑 Удалить</button>` : ""}
           </div>
         </div>
       `;
@@ -527,7 +527,6 @@
 
     const place = document.getElementById("adPlace").value.trim();
     const rawDesc = document.getElementById("adDesc").value.trim();
-    // Сохраняем населенный пункт в начале описания, чтобы не менять структуру таблицы D1
     const fullDescription = place ? `[${place}] ${rawDesc}` : rawDesc;
 
     const payload = {
@@ -557,7 +556,7 @@
         alert(result.message || "Объявление отправлено!");
         form.reset();
         closeModal("modal-add");
-        await loadAds(); // Сразу подтягиваем свежий список из базы D1
+        await loadAds();
       } else {
         alert(result.error || "Не удалось опубликовать объявление.");
       }
@@ -571,17 +570,40 @@
     }
   }
 
-  function deleteAd(id) {
-    // Основное удаление из базы D1 происходит через кнопку в Telegram-боте
-    alert("Для полного удаления объявления из базы нажмите кнопку «🗑 Удалить» в сообщении от Telegram-бота.");
-    ads = ads.filter(a => String(a.id) !== String(id));
-    renderAds();
+  async function deleteAd(id) {
+    if (!confirm("Удалить это объявление навсегда с сайта и из базы?")) return;
+
+    try {
+      const res = await fetch(`${API_URL}?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: { "X-Admin-Pass": modPassword }
+      });
+      const result = await res.json();
+
+      if (result.ok) {
+        ads = ads.filter(a => String(a.id) !== String(id));
+        renderAds();
+      } else {
+        alert(result.error || "Ошибка удаления. Проверьте пароль модератора.");
+        isModerator = false;
+        modPassword = "";
+        renderAds();
+      }
+    } catch (err) {
+      alert("Ошибка соединения с сервером при удалении.");
+    }
   }
 
   function toggleMod(enable) {
-    if (enable && document.getElementById("modPass").value !== "admin") {
-      alert("Неверный пароль");
-      return;
+    if (enable) {
+      const passInput = document.getElementById("modPass").value.trim();
+      if (!passInput) {
+        alert("Введите пароль модератора");
+        return;
+      }
+      modPassword = passInput;
+    } else {
+      modPassword = "";
     }
     isModerator = enable;
     closeModal("modal-mod");
@@ -600,6 +622,7 @@
 
   initUI();
 </script>
+
 
 </body>
 </html>
