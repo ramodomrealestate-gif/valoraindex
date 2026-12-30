@@ -103,6 +103,7 @@
     .district-option { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--surface); cursor:pointer; font-size:15px; font-weight:600; text-align:left; }
     .district-option.active { border-color:var(--primary); background:var(--primary-light); }
     .district-sub { font-size:12px; color:var(--muted); font-weight:400; margin-top:2px; }
+    .hidden-block { display:none !important; }
     #modal-district, #modal-mod { max-width:440px; }
     #modal-photo { max-width:820px; padding:12px; text-align:center; }
     #modal-photo img { max-width:100%; max-height:80vh; border-radius:10px; }
@@ -179,23 +180,28 @@
               <label>Что вы предлагаете?</label>
               <div class="pill-radio-group" id="dealTypeGroup">
                 <button type="button" class="pill-radio active" data-val="Продам" onclick="setDealType(this)">Продам</button>
-                <button type="button" class="pill-radio" data-val="Услуга / Работа" onclick="setDealType(this)">Услуга / Работа</button>
+                <button type="button" class="pill-radio" data-val="Услуга" onclick="setDealType(this)">Услуга</button>
+                <button type="button" class="pill-radio" data-val="Работа" onclick="setDealType(this)">Работа</button>
                 <button type="button" class="pill-radio" data-val="Отдам даром" onclick="setDealType(this)">Отдам даром</button>
-                <button type="button" class="pill-radio" data-val="Куплю / Сниму" onclick="setDealType(this)">Куплю / Сниму</button>
+                <button type="button" class="pill-radio" data-val="Куплю" onclick="setDealType(this)">Куплю</button>
+                <button type="button" class="pill-radio" data-val="Сниму" onclick="setDealType(this)">Сниму</button>
               </div>
             </div>
             <div class="form-row-2">
-              <div class="form-group"><label for="adCategory">Основная рубрика *</label><select id="adCategory" onchange="updateFormSubcategories()" required></select></div>
+              <div class="form-group"><label for="adCategory">Основная рубрика *</label><select id="adCategory" onchange="onCategoryChange()" required></select></div>
               <div class="form-group"><label for="adSubcategory">Подкатегория *</label><select id="adSubcategory" required></select></div>
             </div>
           </div>
 
           <div class="form-section">
-            <h4 class="form-section-title">2. Внешний вид и описание</h4>
+            <h4 class="form-section-title" id="sec2Title">2. Внешний вид и описание</h4>
             <div class="form-group">
               <label for="adTitle"><span>Название объявления *</span><span class="label-hint"><span id="titleCounter">0</span>/80</span></label>
               <input type="text" id="adTitle" maxlength="80" oninput="document.getElementById('titleCounter').textContent=this.value.length" required>
-            <div class="form-row-2">
+            </div>
+
+            <!-- Блок для товаров (скрывается для Работы) -->
+            <div class="form-row-2" id="goodsParamsRow">
               <div class="form-group">
                 <label for="adCondition">Состояние / Характеристика</label>
                 <select id="adCondition">
@@ -216,7 +222,29 @@
                 </select>
               </div>
             </div>
-            <div class="form-group">
+
+            <!-- Блок для Работы (показывается только для вакансий/резюме) -->
+            <div class="form-row-2 hidden-block" id="jobParamsRow">
+              <div class="form-group">
+                <label for="adJobSchedule">График работы</label>
+                <select id="adJobSchedule">
+                  <option value="Полный день / Постоянно">Полный день / Постоянно</option>
+                  <option value="Вахтовый метод">Вахтовый метод</option>
+                  <option value="Сменный график">Сменный график</option>
+                  <option value="Свободный / Подработка">Свободный / Подработка</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="adJobExperience">Опыт работы</label>
+                <select id="adJobExperience">
+                  <option value="Без опыта">Без опыта / Обучим</option>
+                  <option value="От 1 года">От 1 года</option>
+                  <option value="От 3 лет">От 3 лет</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group" id="photoSectionGroup">
               <label><span>Фотографии (до 3 шт., сжимаются автоматически)</span><span class="label-hint" id="photoStatusHint">Первое фото — главное</span></label>
               <div class="photo-grid-upload" id="photoSlotsGrid">
                 <div class="photo-slot" id="slot-0" onclick="triggerSlotUpload(0)"><span style="font-size:22px;">📷</span><span style="font-size:12px; font-weight:600; color:var(--primary-hover);">Главное фото</span></div>
@@ -225,37 +253,38 @@
               </div>
               <input type="file" id="multiPhotoInput" accept="image/*" multiple style="display:none;" onchange="handleMultiPhotoSelect(event)">
             </div>
+
             <div class="form-group">
               <label for="adDesc"><span>Подробное описание *</span><span class="label-hint">Минимум 10 символов</span></label>
-              <textarea id="adDesc" rows="4" minlength="10" placeholder="Расскажите подробнее: размеры, объём, график работы, условия доставки..." required></textarea>
+              <textarea id="adDesc" rows="4" minlength="10" placeholder="Опишите все важные детали..." required></textarea>
             </div>
           </div>
 
           <div class="form-section">
-            <h4 class="form-section-title">3. Цена</h4>
+            <h4 class="form-section-title" id="sec3Title">3. Цена</h4>
             <div class="form-group">
-              <label for="adPrice">Стоимость в рублях</label>
+              <label for="adPrice" id="priceLabel">Стоимость в рублях</label>
               <div class="price-input-wrap">
                 <input type="number" id="adPrice" min="0" value="0" placeholder="0">
                 <button type="button" class="price-quick-btn" onclick="setPricePreset(0,'Договорная')">Договорная</button>
-                <button type="button" class="price-quick-btn" onclick="setPricePreset(0,'Бесплатно')">Бесплатно / Даром</button>
+                <button type="button" class="price-quick-btn" id="freePresetBtn" onclick="setPricePreset(0,'Бесплатно')">Бесплатно / Даром</button>
               </div>
-              <div class="label-hint" id="priceModeHint" style="margin-top:4px;">Укажите 0, если цена договорная или товар отдаётся даром</div>
+              <div class="label-hint" id="priceModeHint" style="margin-top:4px;">Укажите 0, если сумма по договорённости</div>
             </div>
           </div>
 
           <div class="form-section">
-            <h4 class="form-section-title">4. Место сделки</h4>
+            <h4 class="form-section-title" id="sec4Title">4. Место сделки</h4>
             <div class="form-row-2">
               <div class="form-group"><label for="adDistrict">Район *</label><select id="adDistrict" required></select></div>
-              <div class="form-group"><label for="adPlace">Населённый пункт / ориентир *</label><input type="text" id="adPlace" placeholder="Например: п. Абан или р. Усолка" required></div>
+              <div class="form-group"><label for="adPlace">Населённый пункт / ориентир *</label><input type="text" id="adPlace" required></div>
             </div>
           </div>
 
           <div class="form-section">
             <h4 class="form-section-title">5. Контакты для связи</h4>
             <div class="form-row-2">
-              <div class="form-group"><label for="adSellerName">Ваше имя</label><input type="text" id="adSellerName" placeholder="Например: Алексей" maxlength="40"></div>
+              <div class="form-group"><label for="adSellerName">Контактное лицо</label><input type="text" id="adSellerName" maxlength="40"></div>
               <div class="form-group">
                 <label for="adContactMethod">Способ связи</label>
                 <select id="adContactMethod">
@@ -313,7 +342,7 @@
 
     var DEMO_ADS = [
       { id: "demo-1", category: "Дрова, сено, уголь", district: "Абанский район", place: "п. Абан", title: "Дрова берёзовые колотые с доставкой", price: 2500, desc: "Сухая берёза, честный объём, привезём в день заказа по району.", contact: "+7 (902) 000-11-22", icon: "🪵", image_url: "", dealType: "Продам", tags: ["Дрова берёзовые", "Доставка по району"], created: 1735500000 },
-      { id: "demo-2", category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка", title: "Заброска на рыбалку и аренда бани", price: 0, desc: "Доставка до таёжных стоянок на УАЗе, ночлег и баня на берегу.", contact: "@taiga_usolka", icon: "🎣", image_url: "", dealType: "Услуга / Работа", tags: ["Заброска на Усолку и Бирюсу"], created: 1735510000 },
+      { id: "demo-2", category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка", title: "Заброска на рыбалку и аренда бани", price: 0, desc: "Доставка до таёжных стоянок на УАЗе, ночлег и баня на берегу.", contact: "@taiga_usolka", icon: "🎣", image_url: "", dealType: "Услуга", tags: ["Заброска на Усолку и Бирюсу"], created: 1735510000 },
       { id: "demo-3", category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское", title: "Домашнее молоко, сметана и творог", price: 350, desc: "Свежая утренняя молочная продукция со своего подворья.", contact: "+7 (913) 000-33-44", icon: "🌾", image_url: "", dealType: "Продам", tags: ["Свежее / Своего хозяйства"], created: 1735520000 }
     ];
 
@@ -345,14 +374,45 @@
       if (preselectCategory && preselectCategory !== "Все рубрики") document.getElementById("adCategory").value = preselectCategory;
       else if (selectedCategory !== "Все рубрики") document.getElementById("adCategory").value = selectedCategory;
       if (selectedDistrict !== "Все районы") document.getElementById("adDistrict").value = selectedDistrict;
-      updateFormSubcategories();
+      onCategoryChange();
       openModal("modal-add");
+    }
+    function syncFormFieldsVisibility() {
+      var catName = document.getElementById("adCategory").value;
+      var isJob = (selectedDealType === "Работа" || catName === "Работа");
+      var isService = (selectedDealType === "Услуга" || catName === "Трактор и услуги");
+
+      document.getElementById("goodsParamsRow").classList.toggle("hidden-block", isJob || isService);
+      document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
+      document.getElementById("freePresetBtn").classList.toggle("hidden-block", isJob);
+
+      document.getElementById("sec2Title").textContent = isJob ? "2. Условия работы и описание" : "2. Внешний вид и описание";
+      document.getElementById("sec3Title").textContent = isJob ? "3. Зарплата" : "3. Цена";
+      document.getElementById("priceLabel").textContent = isJob ? "Зарплата в рублях" : "Стоимость в рублях";
+      document.getElementById("sec4Title").textContent = isJob ? "4. Место работы" : "4. Место сделки";
     }
     function setDealType(btn) {
       selectedDealType = btn.dataset.val;
       document.querySelectorAll("#dealTypeGroup .pill-radio").forEach(function(b) { b.classList.remove("active"); });
       btn.classList.add("active");
-      if (selectedDealType === "Отдам даром") setPricePreset(0, "Бесплатно");
+      if (selectedDealType === "Работа") {
+        document.getElementById("adCategory").value = "Работа";
+        updateFormSubcategories();
+      } else if (selectedDealType === "Отдам даром") {
+        setPricePreset(0, "Бесплатно");
+      }
+      syncFormFieldsVisibility();
+    }
+    function onCategoryChange() {
+      var catName = document.getElementById("adCategory").value;
+      if (catName === "Работа" && selectedDealType !== "Работа") {
+        selectedDealType = "Работа";
+        document.querySelectorAll("#dealTypeGroup .pill-radio").forEach(function(b) {
+          b.classList.toggle("active", b.dataset.val === "Работа");
+        });
+      }
+      updateFormSubcategories();
+      syncFormFieldsVisibility();
     }
     function setPricePreset(val, label) {
       document.getElementById("adPrice").value = val;
@@ -450,7 +510,7 @@
         if (data.ok && Array.isArray(data.ads) && data.ads.length > 0) {
           ads = data.ads.map(function(item) {
             var place = "", dealType = "", tags = [], cleanDesc = item.description || "";
-            var metaMatch = cleanDesc.match(/^\[(.*?)\]\s*(.*)$/s);
+            var metaMatch = cleanDesc.match(/^\[(.*?)\]\s*(.*)\$/s);
             if (metaMatch) {
               var parts = metaMatch[1].split("|").map(function(s) { return s.trim(); }).filter(Boolean);
               place = parts[0] || "";
@@ -488,6 +548,7 @@
         if (c.name !== "Все рубрики") adCat.add(new Option(c.name, c.name));
       });
       updateFormSubcategories();
+      syncFormFieldsVisibility();
       renderMegaMenuLeft();
       renderMegaMenuRight(hoveredMegaCat);
       loadAds();
@@ -591,72 +652,9 @@
       var form = e.target;
       var submitBtn = form.querySelector('button[type="submit"]');
       var originalBtnText = submitBtn.textContent;
+      var catName = document.getElementById("adCategory").value;
+      var isJob = (selectedDealType === "Работа" || catName === "Работа");
+      var isService = (selectedDealType === "Услуга" || catName === "Трактор и услуги");
+
       var place = document.getElementById("adPlace").value.trim();
-      var subcat = document.getElementById("adSubcategory").value;
-      var condition = document.getElementById("adCondition").value;
-      var delivery = document.getElementById("adDelivery").value;
-      var rawDesc = document.getElementById("adDesc").value.trim();
-      var sellerName = document.getElementById("adSellerName").value.trim();
-      var contactMethod = document.getElementById("adContactMethod").value;
-      var rawContact = document.getElementById("adContact").value.trim();
-
-      var metaParts = [place, selectedDealType, subcat];
-      if (condition) metaParts.push(condition);
-      if (delivery) metaParts.push(delivery);
-
-      var payload = {
-        category: document.getElementById("adCategory").value,
-        district: document.getElementById("adDistrict").value,
-        title: document.getElementById("adTitle").value.trim(),
-        price: Number(document.getElementById("adPrice").value) || 0,
-        description: "[" + metaParts.join(" | ") + "] " + rawDesc,
-        contact: sellerName ? (sellerName + ": " + rawContact + " (" + contactMethod + ")") : (rawContact + " (" + contactMethod + ")"),
-        image_url: photoSlots.find(Boolean) || ""
-      };
-
-      submitBtn.disabled = true;
-      submitBtn.textContent = "Публикуем объявление...";
-      try {
-        var res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-        var result = await res.json();
-        if (result.ok) {
-          alert(result.message || "Объявление опубликовано!");
-          form.reset(); photoSlots = ["", "", ""]; renderPhotoSlots();
-          document.getElementById("titleCounter").textContent = "0";
-          document.getElementById("photoStatusHint").textContent = "Первое фото — главное";
-          closeModal("modal-add");
-          await loadAds();
-        } else { alert(result.error || "Не удалось опубликовать объявление."); }
-      } catch (err) { alert("Ошибка соединения с сервером."); }
-      finally { submitBtn.disabled = false; submitBtn.textContent = originalBtnText; }
-    }
-    async function deleteAd(id) {
-      if (!confirm("Удалить это объявление навсегда с сайта и из базы?")) return;
-      try {
-        var res = await fetch(API_URL + "?id=" + encodeURIComponent(id), { method: "DELETE", headers: { "X-Admin-Pass": modPassword } });
-        var result = await res.json();
-        if (result.ok) { ads = ads.filter(function(a) { return String(a.id) !== String(id); }); renderAds(); }
-        else { alert(result.error || "Ошибка удаления."); isModerator = false; modPassword = ""; document.getElementById("modBtn").textContent = "🔐 Модерация"; renderAds(); }
-      } catch (err) { alert("Ошибка соединения с сервером."); }
-    }
-    function toggleMod(enable) {
-      if (enable) {
-        var passInput = document.getElementById("modPass").value.trim();
-        if (!passInput) { alert("Введите пароль модератора"); return; }
-        modPassword = passInput;
-        document.getElementById("modBtn").textContent = "🔓 Модерация (активна)";
-      } else { modPassword = ""; document.getElementById("modBtn").textContent = "🔐 Модерация"; }
-      isModerator = enable;
-      closeModal("modal-mod");
-      renderAds();
-    }
-    function openModal(id) { document.getElementById(id).showModal(); }
-    function closeModal(id) { document.getElementById(id).close(); }
-    document.addEventListener("click", function(e) {
-      var menu = document.getElementById("viMegaDropdown");
-      if (menu.classList.contains("open") && !e.target.closest("#viMegaDropdown") && !e.target.closest("#megaMenuBtn")) closeMegaMenu();
-    });
-    initUI();
-  </script>
-</body>
-</html>
+      var subcat = document.getElementById("
