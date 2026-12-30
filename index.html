@@ -395,8 +395,8 @@
         catSelect.value = "Работа";
         updateFormSubcategories();
       } else if (val === "Услуги") {
-        if (catSelect.value !== "Трактор и услуги" && catSelect.value !== "Попутчики и доставка" && catSelect.value !== "Путешествия и рыбалка") {
-          catSelect.value = "Трактор и услуги";
+        if (catSelect.value !== "Услуги" && catSelect.value !== "Попутчики и доставка" && catSelect.value !== "Путешествия и рыбалка") {
+          catSelect.value = "Услуги";
           updateFormSubcategories();
         }
       } else if (val === "Сниму") {
@@ -404,7 +404,7 @@
         updateFormSubcategories();
         document.getElementById("adSubcategory").value = "Снять дом или квартиру";
       } else {
-        if (catSelect.value === "Работа" || catSelect.value === "Трактор и услуги") {
+        if (catSelect.value === "Работа" || catSelect.value === "Услуги") {
           catSelect.value = "Дрова и уголь";
           updateFormSubcategories();
         }
@@ -415,7 +415,7 @@
     function onCategoryChange() {
       var catName = document.getElementById("adCategory").value;
       if (catName === "Работа") highlightDealBtn("Работа");
-      else if (catName === "Трактор и услуги") highlightDealBtn("Услуги");
+      else if (catName === "Услуги") highlightDealBtn("Услуги");
       else if (selectedDealType === "Работа" || selectedDealType === "Услуги") highlightDealBtn("Продам");
       updateFormSubcategories();
       syncFormFieldsVisibility();
