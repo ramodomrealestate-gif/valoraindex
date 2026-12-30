@@ -9,9 +9,9 @@
     :root { --primary:#1d5e3a; --primary-hover:#15462b; --primary-light:#e6f2eb; --primary-soft:#d5e8dd; --bg:#f4f6f5; --surface:#fff; --text:#111827; --muted:#5f6c64; --border:#dfe5e1; --radius:12px; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
-    .avito-header { background:var(--surface); border-bottom:1px solid var(--border); padding:12px 0 16px; position:sticky; top:0; z-index:100; box-shadow:0 2px 10px rgba(29,94,58,.06); }
+    .vi-header { background:var(--surface); border-bottom:1px solid var(--border); padding:12px 0 16px; position:sticky; top:0; z-index:100; box-shadow:0 2px 10px rgba(29,94,58,.06); }
     .container { max-width:1200px; margin:0 auto; padding:0 16px; position:relative; }
-    .avito-top-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+    .vi-top-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
     .brand-link { text-decoration:none; color:inherit; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
     .brand-title { font-size:22px; font-weight:800; color:var(--primary); letter-spacing:-.02em; }
     .brand-sub { font-size:13px; color:var(--muted); font-weight:500; }
@@ -21,14 +21,14 @@
     .btn-primary { background:var(--primary); border-color:var(--primary); color:#fff; }
     .btn-primary:hover { background:var(--primary-hover); }
     .btn-danger { background:#fee2e2; border-color:#fecaca; color:#b91c1c; padding:6px 10px; font-size:12px; }
-    .avito-search-row { display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; }
-    .avito-search-box { flex:1; min-width:280px; display:flex; background:var(--primary); padding:2px; border-radius:10px; gap:2px; }
-    .avito-cat-btn, .avito-find-btn { background:var(--primary); color:#fff; border:none; padding:0 16px; font-weight:600; font-size:14px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:8px; white-space:nowrap; }
-    .avito-cat-btn:hover, .avito-find-btn:hover { background:var(--primary-hover); }
-    .avito-search-box input { flex:1; border:none; padding:10px 14px; font-size:15px; border-radius:8px; outline:none; min-width:120px; }
-    .avito-location-btn { display:flex; align-items:center; gap:6px; background:var(--primary-light); border:1px solid var(--primary-soft); border-radius:10px; padding:0 14px; height:44px; font-size:14px; font-weight:600; color:var(--primary-hover); cursor:pointer; white-space:nowrap; }
-    .avito-mega-dropdown { position:absolute; left:16px; right:16px; top:calc(100% + 8px); background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:0 20px 50px rgba(21,70,43,.16); display:none; grid-template-columns:270px 1fr; min-height:380px; max-height:78vh; overflow:hidden; z-index:200; }
-    .avito-mega-dropdown.open { display:grid; }
+    .vi-search-row { display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; }
+    .vi-search-box { flex:1; min-width:280px; display:flex; background:var(--primary); padding:2px; border-radius:10px; gap:2px; }
+    .vi-cat-btn, .vi-find-btn { background:var(--primary); color:#fff; border:none; padding:0 16px; font-weight:600; font-size:14px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:8px; white-space:nowrap; }
+    .vi-cat-btn:hover, .vi-find-btn:hover { background:var(--primary-hover); }
+    .vi-search-box input { flex:1; border:none; padding:10px 14px; font-size:15px; border-radius:8px; outline:none; min-width:120px; }
+    .vi-location-btn { display:flex; align-items:center; gap:6px; background:var(--primary-light); border:1px solid var(--primary-soft); border-radius:10px; padding:0 14px; height:44px; font-size:14px; font-weight:600; color:var(--primary-hover); cursor:pointer; white-space:nowrap; }
+    .vi-mega-dropdown { position:absolute; left:16px; right:16px; top:calc(100% + 8px); background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:0 20px 50px rgba(21,70,43,.16); display:none; grid-template-columns:270px 1fr; min-height:380px; max-height:78vh; overflow:hidden; z-index:200; }
+    .vi-mega-dropdown.open { display:grid; }
     .mega-left { border-right:1px solid var(--border); padding:12px 8px; overflow-y:auto; background:#fff; }
     .mega-cat-row { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:14px; font-weight:500; }
     .mega-cat-row:hover, .mega-cat-row.active { background:var(--primary-light); color:var(--primary-hover); font-weight:600; }
@@ -43,12 +43,12 @@
     .mega-sub-list li button:hover, .mega-services-list li button:hover { color:var(--primary); text-decoration:underline; }
     .mega-services-card { background:var(--primary-light); border:1px solid var(--primary-soft); border-radius:14px; padding:16px 18px; }
     .mega-services-card h4 { margin:0 0 10px; font-size:14px; font-weight:700; color:var(--primary-hover); }
-    @media (max-width:820px) { .avito-mega-dropdown { grid-template-columns:1fr; } .mega-left { border-right:none; border-bottom:1px solid var(--border); max-height:210px; } .mega-right-body, .mega-sub-columns { grid-template-columns:1fr; } }
-    .avito-cat-grid { margin:18px auto 12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
-    .avito-cat-card { background:var(--surface); border:2px solid transparent; border-radius:var(--radius); padding:10px 10px 12px; text-align:left; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; min-height:78px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
-    .avito-cat-card.active { background:var(--primary-light); border-color:var(--primary); }
-    .avito-cat-card .cat-icon { font-size:24px; margin-bottom:6px; }
-    .avito-cat-card .cat-name { font-size:12.5px; font-weight:600; line-height:1.2; }
+    @media (max-width:820px) { .vi-mega-dropdown { grid-template-columns:1fr; } .mega-left { border-right:none; border-bottom:1px solid var(--border); max-height:210px; } .mega-right-body, .mega-sub-columns { grid-template-columns:1fr; } }
+    .vi-cat-grid { margin:18px auto 12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
+    .vi-cat-card { background:var(--surface); border:2px solid transparent; border-radius:var(--radius); padding:10px 10px 12px; text-align:left; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; min-height:78px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+    .vi-cat-card.active { background:var(--primary-light); border-color:var(--primary); }
+    .vi-cat-card .cat-icon { font-size:24px; margin-bottom:6px; }
+    .vi-cat-card .cat-name { font-size:12.5px; font-weight:600; line-height:1.2; }
     .toolbar { display:flex; justify-content:space-between; align-items:center; margin:14px 0; gap:12px; flex-wrap:wrap; }
     .counter-text { font-size:15px; font-weight:700; }
     .active-tag { display:inline-flex; align-items:center; gap:6px; background:var(--primary-light); color:var(--primary-hover); border:1px solid var(--primary-soft); padding:3px 10px; border-radius:999px; font-size:13px; margin-left:8px; }
@@ -109,9 +109,9 @@
 </head>
 <body>
 
-  <header class="avito-header">
+  <header class="vi-header">
     <div class="container">
-      <div class="avito-top-bar">
+      <div class="vi-top-bar">
         <a href="https://valoraindex.site" class="brand-link">
           <span class="brand-title">Валора Индекс</span>
           <span class="brand-sub">Межрайонный портал объявлений</span>
@@ -122,20 +122,20 @@
         </div>
       </div>
 
-      <div class="avito-search-row">
-        <div class="avito-search-box">
-          <button type="button" class="avito-cat-btn" id="megaMenuBtn" onclick="toggleMegaMenu()">☰ Все категории</button>
+      <div class="vi-search-row">
+        <div class="vi-search-box">
+          <button type="button" class="vi-cat-btn" id="megaMenuBtn" onclick="toggleMegaMenu()">☰ Все категории</button>
           <input type="text" id="searchInput" placeholder="Поиск: дрова, мёд, трактор, рыбалка..." oninput="renderAds()">
-          <button type="button" class="avito-find-btn" onclick="renderAds()">Найти</button>
+          <button type="button" class="vi-find-btn" onclick="renderAds()">Найти</button>
         </div>
-        <button type="button" class="avito-location-btn" onclick="openModal('modal-district')">
+        <button type="button" class="vi-location-btn" onclick="openModal('modal-district')">
           <span>📍</span>
           <span id="currentDistrictLabel">Все районы</span>
           <span style="font-size:11px;">▼</span>
         </button>
       </div>
 
-      <div id="avitoMegaDropdown" class="avito-mega-dropdown">
+      <div id="viMegaDropdown" class="vi-mega-dropdown">
         <div class="mega-left" id="megaLeft"></div>
         <div class="mega-right" id="megaRight"></div>
       </div>
@@ -143,7 +143,7 @@
   </header>
 
   <main class="container">
-    <section class="avito-cat-grid" id="avitoCatGrid"></section>
+    <section class="vi-cat-grid" id="viCatGrid"></section>
     <div class="toolbar">
       <div class="counter-text" id="counterText">Загружаем объявления...</div>
       <select id="sortSelect" class="sort-select" onchange="renderAds()">
@@ -450,7 +450,7 @@
       renderAds();
     }
     function initUI() {
-      var catGrid = document.getElementById("avitoCatGrid"), distList = document.getElementById("districtModalList");
+      var catGrid = document.getElementById("viCatGrid"), distList = document.getElementById("districtModalList");
       var adCat = document.getElementById("adCategory"), adDist = document.getElementById("adDistrict");
       DISTRICTS_DATA.forEach(function(d) {
         var btn = document.createElement("button");
@@ -466,7 +466,7 @@
       allTiles.forEach(function(c) {
         var card = document.createElement("button");
         card.type = "button";
-        card.className = "avito-cat-card" + (c.name === selectedCategory ? " active" : "");
+        card.className = "vi-cat-card" + (c.name === selectedCategory ? " active" : "");
         card.dataset.category = c.name;
         card.innerHTML = '<span class="cat-icon">' + c.icon + '</span><span class="cat-name">' + escapeHtml(c.name) + '</span>';
         card.onclick = function() { selectCategory(c.name, ""); };
@@ -532,10 +532,10 @@
       else selectCategory(catName, "");
     }
     function resetSubFilter() { selectedSubQuery = ""; document.getElementById("searchInput").value = ""; renderAds(); }
-    function toggleMegaMenu() { var isOpen = document.getElementById("avitoMegaDropdown").classList.toggle("open"); document.getElementById("megaMenuBtn").textContent = isOpen ? "✕ Все категории" : "☰ Все категории"; }
-    function closeMegaMenu() { document.getElementById("avitoMegaDropdown").classList.remove("open"); document.getElementById("megaMenuBtn").textContent = "☰ Все категории"; }
+    function toggleMegaMenu() { var isOpen = document.getElementById("viMegaDropdown").classList.toggle("open"); document.getElementById("megaMenuBtn").textContent = isOpen ? "✕ Все категории" : "☰ Все категории"; }
+    function closeMegaMenu() { document.getElementById("viMegaDropdown").classList.remove("open"); document.getElementById("megaMenuBtn").textContent = "☰ Все категории"; }
     function updateFiltersUI() {
-      document.querySelectorAll(".avito-cat-card").forEach(function(el) { el.classList.toggle("active", el.dataset.category === selectedCategory); });
+      document.querySelectorAll(".vi-cat-card").forEach(function(el) { el.classList.toggle("active", el.dataset.category === selectedCategory); });
       document.querySelectorAll(".district-option").forEach(function(el) { var isAct = el.dataset.district === selectedDistrict; el.classList.toggle("active", isAct); el.querySelector(".check-mark").textContent = isAct ? "✓" : ""; });
     }
     function renderAds() {
@@ -639,8 +639,8 @@
     function openModal(id) { document.getElementById(id).showModal(); }
     function closeModal(id) { document.getElementById(id).close(); }
     document.addEventListener("click", function(e) {
-      var menu = document.getElementById("avitoMegaDropdown");
-      if (menu.classList.contains("open") && !e.target.closest("#avitoMegaDropdown") && !e.target.closest("#megaMenuBtn")) closeMegaMenu();
+      var menu = document.getElementById("viMegaDropdown");
+      if (menu.classList.contains("open") && !e.target.closest("#viMegaDropdown") && !e.target.closest("#megaMenuBtn")) closeMegaMenu();
     });
     initUI();
   </script>
