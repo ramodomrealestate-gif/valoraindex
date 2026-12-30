@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valora Index — Онлайн-аудит стоимости и доходности недвижимости</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(135deg, #0066ff 0%, #00c6ff 48%, #ff7b00 100%);
+    --card-bg: #ffffff;
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --primary-blue: #0066ff;
+    --primary-orange: #ff5e00;
+    --emerald: #059669;
+    --emerald-bg: #ecfdf5;
+    --border-color: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 56px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 960px;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.96);
+    padding: 16px 24px;
+    border-radius: 22px;
+    box-shadow: 0 14px 35px rgba(0, 0, 0, 0.14);
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo {
+    font-size: 1.5rem;
+    font-weight: 900;
+    background: linear-gradient(90deg, #0066ff, #ff5e00);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-tag {
+    font-size: 0.85rem;
+    font-weight: 800;
+    background: var(--emerald-bg);
+    color: var(--emerald);
+    padding: 4px 12px;
+    border-radius: 99px;
+  }
+
+  .lang-switch {
+    display: flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+    gap: 4px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .lang-btn.active {
+    background: linear-gradient(135deg, #0066ff, #0099ff);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(0, 102, 255, 0.3);
+  }
+
+  .hero {
+    text-align: center;
+    max-width: 740px;
+    margin: 0 auto 38px;
+    color: #ffffff;
+  }
+
+  .badge {
+    display: inline-block;
+    background: #ffffff;
+    color: #0f172a;
+    font-weight: 800;
+    font-size: 0.86rem;
+    padding: 7px 18px;
+    border-radius: 99px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: 2.35rem;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  }
+
+  .hero p {
+    font-size: 1.12rem;
+    color: rgba(255, 255, 255, 0.96);
+    line-height: 1.55;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  }
+
+  .countries-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .country-card {
+    background: var(--card-bg);
+    border-radius: 26px;
+    padding: 28px;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.16);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .country-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #0066ff, #00c6ff);
+  }
+
+  .country-card.turkey-card::before {
+    background: linear-gradient(90deg, #ff5e00, #ff9900);
+  }
+
+  .country-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .country-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.45rem;
+    font-weight: 900;
+  }
+
+  .flag {
+    font-size: 1.7rem;
+  }
+
+  .country-currency {
+    font-size: 0.8rem;
+    font-weight: 800;
+    background: #eff6ff;
+    color: var(--primary-blue);
+    padding: 5px 11px;
+    border-radius: 8px;
+  }
+
+  .turkey-card .country-currency {
+    background: #fff7ed;
+    color: var(--primary-orange);
+  }
+
+  .country-desc {
+    color: var(--text-muted);
+    font-size: 0.96rem;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  .cities-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .city-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-radius: 18px;
+    text-decoration: none;
+    color: #ffffff;
+    background: linear-gradient(135deg, #0066ff 0%, #0099ff 100%);
+    box-shadow: 0 8px 20px rgba(0, 102, 255, 0.25);
+    transition: all 0.2s ease;
+  }
+
+  .city-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(0, 102, 255, 0.36);
+  }
+
+  .city-link.turkey {
+    background: linear-gradient(135deg, #ff5e00 0%, #ff8800 100%);
+    box-shadow: 0 8px 20px rgba(255, 94, 0, 0.25);
+  }
+
+  .city-link.turkey:hover {
+    box-shadow: 0 12px 26px rgba(255, 94, 0, 0.36);
+  }
+
+  .city-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .city-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+
+  .city-meta {
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .city-arrow {
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: var(--primary-blue);
+    background: #ffffff;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+
+  .city-link.turkey .city-arrow {
+    color: var(--primary-orange);
+  }
+
+  .city-link:hover .city-arrow {
+    transform: translateX(3px);
+  }
+
+  .city-soon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-radius: 16px;
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1;
+    color: #64748b;
+  }
+
+  .soon-badge {
+    font-size: 0.76rem;
+    font-weight: 800;
+    background: #e2e8f0;
+    color: #475569;
+    padding: 4px 10px;
+    border-radius: 99px;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+
+  .feature-box {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 22px;
+    border-radius: 20px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+  }
+
+  .feature-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+    color: var(--text-main);
+  }
+
+  .feature-text {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.92);
+    max-width: 680px;
+    margin: 0 auto;
+    line-height: 1.5;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  }
+
+  @media (max-width: 600px) {
+    h1 {
+      font-size: 1.8rem;
+    }
+    .country-card {
+      padding: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+ <div class="logo-wrap">
+      <div class="logo">Valora Index</div>
+      <span class="logo-tag" data-i18n="logoTag">Индекс 2026</span>
+    </div>
+    <div class="lang-switch">
+      <button class="lang-btn active" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('es')">ES</button>
+      <button class="lang-btn" onclick="setLang('tr')">TR</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="badge" data-i18n="heroBadge">Аналитика недвижимости • Продажа vs Аренда</div>
+    <h1 data-i18n="heroTitle">Узнайте реальную цену и доходность вашей недвижимости за 30 секунд</h1>
+    <p data-i18n="heroSubtitle">Выберите страну и город, чтобы получить экспресс-оценку рыночной стоимости продажи и прогноз дохода от сдачи в аренду с учётом локальных коэффициентов.</p>
+  </section>
+
+  <section class="countries-grid">
+    <!-- SPAIN -->
+    <div class="country-card">
+      <div>
+        <div class="country-header">
+          <div class="country-title">
+            <span class="flag">🇪🇸</span>
+            <span data-i18n="spainTitle">Испания</span>
+          </div>
+          <span class="country-currency">EUR (€)</span>
+        </div>
+        <p class="country-desc" data-i18n="spainDesc">Оценка с учётом микрорайонов побережья, состояния жилого фонда и наличия туристической лицензии (HUT).</p>
+      </div>
+
+      <div class="cities-list">
+        <a href="/spain/lloret-de-mar/" class="city-link">
+          <div class="city-info">
+            <span class="city-name" data-i18n="lloretName">Льорет-де-Мар</span>
+            <span class="city-meta" data-i18n="lloretMeta">Коста-Брава • Феналс, Клотильда, Центр</span>
+          </div>
+          <span class="city-arrow">→</span>
+        </a>
+
+        <div class="city-soon">
+          <div class="city-info">
+            <span class="city-name" style="font-size:0.98rem; color:#475569;" data-i18n="spainSoonName">Бланес / Тосса-де-Мар</span>
+            <span class="city-meta" style="color:#94a3b8;" data-i18n="spainSoonMeta">Коста-Брава</span>
+          </div>
+          <span class="soon-badge" data-i18n="soonBadge">Скоро</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TURKEY -->
+    <div class="country-card turkey-card">
+      <div>
+        <div class="country-header">
+          <div class="country-title">
+            <span class="flag">🇹🇷</span>
+            <span data-i18n="turkeyTitle">Турция</span>
+          </div>
+          <span class="country-currency">EUR (€)</span>
+        </div>
+        <p class="country-desc" data-i18n="turkeyDesc">Расчёт стоимости и доходности с учётом статуса района для ВНЖ (Икамет), инфраструктуры сите и закона №7464.</p>
+      </div>
+
+      <div class="cities-list">
+        <a href="/turkey/alanya/" class="city-link turkey">
+          <div class="city-info">
+            <span class="city-name" data-i18n="alanyaName">Аланья</span>
+            <span class="city-meta" data-i18n="alanyaMeta">Оба, Махмутлар, Клеопатра, Кестель</span>
+          </div>
+          <span class="city-arrow">→</span>
+        </a>
+
+        <div class="city-soon">
+          <div class="city-info">
+            <span class="city-name" style="font-size:0.98rem; color:#475569;" data-i18n="turkeySoonName">Анталья / Мерсин</span>
+            <span class="city-meta" style="color:#94a3b8;" data-i18n="turkeySoonMeta">Средиземноморское побережье</span>
+          </div>
+          <span class="soon-badge" data-i18n="soonBadge">Скоро</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <div class="feature-box">
+      <div class="feature-title" data-i18n="f1Title">Два сценария сразу</div>
+      <div class="feature-text" data-i18n="f1Text">Сравнивайте рыночную цену быстрой продажи и потенциальный годовой доход от аренды на одном экране.</div>
+    </div>
+    <div class="feature-box">
+      <div class="feature-title" data-i18n="f2Title">Точность до микрорайона</div>
+      <div class="feature-text" data-i18n="f2Text">Учитываем реальную разницу цен между соседними кварталами, видом на море и статусом лицензий.</div>
+    </div>
+    <div class="feature-box">
+      <div class="feature-title" data-i18n="f3Title">Сверка с локальными сделками</div>
+      <div class="feature-text" data-i18n="f3Text">После экспресс-расчёта можно запросить индивидуальную сверку объекта с актуальными предложениями района.</div>
+    </div>
+  </section>
+
+  <footer>
+    <p data-i18n="footerText">© 2026 Valora Index. Инструмент предварительной рыночной оценки недвижимости. Расчёты носят справочный характер и не являются официальной банковской или судебной экспертизой.</p>
+  </footer>
+</div>
+
+<script>
+const i18n = {
+  ru: {
+    logoTag: "Индекс 2026",
+    heroBadge: "Аналитика недвижимости • Продажа vs Аренда",
+    heroTitle: "Узнайте реальную цену и доходность вашей недвижимости за 30 секунд",
+    heroSubtitle: "Выберите страну и город, чтобы получить экспресс-оценку рыночной стоимости продажи и прогноз дохода от сдачи в аренду с учётом локальных коэффициентов.",
+    spainTitle: "Испания",
+    spainDesc: "Оценка с учётом микрорайонов побережья, состояния жилого фонда и наличия туристической лицензии (HUT).",
+    lloretName: "Льорет-де-Мар",
+    lloretMeta: "Коста-Брава • Феналс, Клотильда, Центр",
+    spainSoonName: "Бланес / Тосса-де-Мар",
+    spainSoonMeta: "Коста-Брава",
+    turkeyTitle: "Турция",
+    turkeyDesc: "Расчёт стоимости и доходности с учётом статуса района для ВНЖ (Икамет), инфраструктуры сите и закона №7464.",
+    alanyaName: "Аланья",
+    alanyaMeta: "Оба, Махмутлар, Клеопатра, Кестель",
+    turkeySoonName: "Анталья / Мерсин",
+    turkeySoonMeta: "Средиземноморское побережье",
+    soonBadge: "Скоро",
+    f1Title: "Два сценария сразу",
+    f1Text: "Сравнивайте рыночную цену быстрой продажи и потенциальный годовой доход от аренды на одном экране.",
+    f2Title: "Точность до микрорайона",
+    f2Text: "Учитываем реальную разницу цен между соседними кварталами, видом на море и статусом лицензий.",
+    f3Title: "Сверка с локальными сделками",
+    f3Text: "После экспресс-расчёта можно запросить индивидуальную сверку объекта с актуальными предложениями района.",
+    footerText: "© 2026 Valora Index. Инструмент предварительной рыночной оценки недвижимости. Расчёты носят справочный характер и не являются официальной банковской или судебной экспертизой."
+  },
+  en: {
+    logoTag: "Index 2026",
+    heroBadge: "Real Estate Analytics • Sale vs Rental Yield",
+    heroTitle: "Check Your Property Value & Rental Yield in 30 Seconds",
+    heroSubtitle: "Select a country and city to get an instant market valuation and annual rental income estimate tailored to local micro-locations.",
+    spainTitle: "Spain",
+    spainDesc: "Valuation factoring in coastal micro-areas, property condition, sea view, and tourist rental license (HUT).",
+    lloretName: "Lloret de Mar",
+    lloretMeta: "Costa Brava • Fenals, Clotilde, Center",
+    spainSoonName: "Blanes / Tossa de Mar",
+    spainSoonMeta: "Costa Brava",
+    turkeyTitle: "Turkey",
+    turkeyDesc: "Price and yield calculator accounting for residence permit (Ikamet) zones, complex facilities, and Law No. 7464.",
+    alanyaName: "Alanya",
+    alanyaMeta: "Oba, Mahmutlar, Cleopatra, Kestel",
+    turkeySoonName: "Antalya / Mersin",
+    turkeySoonMeta: "Mediterranean Coast",
+    soonBadge: "Soon",
+    f1Title: "Two Scenarios at Once",
+    f1Text: "Compare estimated market sale price and potential annual rental income side by side on one screen.",
+    f2Title: "Micro-Location Precision",
+    f2Text: "Reflects real price gaps between neighboring districts, sea views, and local rental regulations.",
+    f3Title: "Local Deal Benchmark",
+    f3Text: "Request a tailored benchmark against recent closed transactions in your specific neighborhood.",
+    footerText: "© 2026 Valora Index. Preliminary real estate valuation tool. Figures are indicative and do not constitute a formal bank appraisal."
+  },
+  es: {
+    logoTag: "Índice 2026",
+    heroBadge: "Análisis Inmobiliario • Venta vs Alquiler",
+    heroTitle: "Calcula el valor y la rentabilidad de tu propiedad en 30 segundos",
+    heroSubtitle: "Selecciona país y ciudad para obtener una valoración estimada de venta y previsión de ingresos por alquiler según cada zona.",
+    spainTitle: "España",
+    spainDesc: "Valoración por microzonas de la costa, estado de la vivienda y disponibilidad de licencia turística (HUT).",
+    lloretName: "Lloret de Mar",
+    lloretMeta: "Costa Brava • Fenals, Clotilde, Centro",
+    spainSoonName: "Blanes / Tossa de Mar",
+    spainSoonMeta: "Costa Brava",
+    turkeyTitle: "Turquía",
+    turkeyDesc: "Cálculo de valor y rentabilidad considerando zonas abiertas a residencia (Ikamet) y la Ley n.º 7464.",
+    alanyaName: "Alanya",
+    alanyaMeta: "Oba, Mahmutlar, Cleopatra, Kestel",
+    turkeySoonName: "Antalya / Mersin",
+    turkeySoonMeta: "Costa Mediterránea",
+    soonBadge: "Pronto",
+    f1Title: "Dos escenarios a la vez",
+    f1Text: "Compara el precio estimado de venta y los ingresos anuales por alquiler en una sola pantalla.",
+    f2Title: "Precisión por barrio",
+    f2Text: "Diferenciamos precios reales entre barrios vecinos, vistas al mar y estado de licencias.",
+    f3Title: "Contraste con el mercado",
+    f3Text: "Solicita una revisión personalizada comparando tu inmueble con operaciones recientes en la zona.",
+    footerText: "© 2026 Valora Index. Herramienta orientativa de valoración inmobiliaria. No sustituye una tasación oficial homologada."
+  },
+  tr: {
+    logoTag: "Endeks 2026",
+    heroBadge: "Gayrimenkul Analizi • Satış vs Kira Getirisi",
+    heroTitle: "Mülkünüzün Gerçek Değerini ve Kira Getirisini 30 Saniyede Öğrenin",
+    heroSubtitle: "Bölgesel verilere göre tahmini satış fiyatını ve yıllık kira getirisi beklentisini görmek için ülke ve şehir seçin.",
+    spainTitle: "İspanya",
+    spainDesc: "Sahil bölgeleri, bina durumu ve turistik kiralama lisansı (HUT) kriterlerine göre değerleme.",
+    lloretName: "Lloret de Mar",
+    lloretMeta: "Costa Brava • Fenals, Clotilde, Merkez",
+    spainSoonName: "Blanes / Tossa de Mar",
+    spainSoonMeta: "Costa Brava",
+    turkeyTitle: "Türkiye",
+    turkeyDesc: "İkamet iznine açık/kapalı mahalle durumu, site olanakları ve 7464 sayılı kanuna göre hesaplama.",
+    alanyaName: "Alanya",
+    alanyaMeta: "Oba, Mahmutlar, Kleopatra, Kestel",
+    turkeySoonName: "Antalya / Mersin",
+    turkeySoonMeta: "Akdeniz Sahili",
+    soonBadge: "Yakında",
+    f1Title: "İki Senaryo Bir Arada",
+    f1Text: "Tahmini satış değerini ve yıllık kira getirisini tek ekranda karşılaştırın.",
+    f2Title: "Mahalle Bazlı Hassasiyet",
+    f2Text: "Komşu mahalleler, deniz manzarası ve kiralama izinleri arasındaki gerçek fiyat farklarını hesaba katar.",
+    f3Title: "Güncel Piyasa Karşılaştırması",
+    f3Text: "Hızlı hesaplama sonrası bölgenizdeki güncel işlemlerle birebir karşılaştırma talep edebilirsiniz.",
+    footerText: "© 2026 Valora Index. Ön piyasa değerleme aracıdır. Hesaplamalar bilgilendirme amaçlıdır ve resmi ekspertiz yerine geçmez."
+  }
+};
+
+function setLang(lang) {
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.toLowerCase() === lang);
+  });
+  const dict = i18n[lang] || i18n.ru;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.documentElement.lang = lang;
+}
+</script>
+
+</body>
+</html>
