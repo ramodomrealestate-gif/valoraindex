@@ -317,9 +317,8 @@
   <dialog id="modal-photo" onclick="closeModal('modal-photo')">
     <img id="fullPhotoImg" src="" alt="Фото объявления">
   </dialog>
-  <script>
+    <script>
     var API_URL = "https://" + "valora-ads-api.ramodom-realestate.workers.dev";
-
     var DISTRICTS_DATA = [
       { name: "Все районы", sub: "Абанский, Тасеевский, Дзержинский, Канск" },
       { name: "Абанский район", sub: "п. Абан, Самойловка, Долгий Мост и др." },
@@ -327,7 +326,6 @@
       { name: "Дзержинский район", sub: "с. Дзержинское, Денисово, Орловка и др." },
       { name: "Канск и окрестности", sub: "г. Канск, Филимоново, Чечеул и др." }
     ];
-
     var CATEGORY_TREE = [
       { name: "Дрова, сено, уголь", icon: "🪵", groups: [{ title: "Твёрдое топливо", items: ["Дрова берёзовые", "Дрова сосновые и лиственница", "Уголь и опилки"] }, { title: "Корма для хозяйства", items: ["Сено в рулонах и тюках", "Зерно, фураж, комбикорм", "Солома и корнеплоды"] }], services: ["Подать объявление о доставке", "Показать предложения в Абане", "Показать предложения в Тасеево"] },
       { name: "ЛПХ и продукты", icon: "🌾", groups: [{ title: "Молоко и мясо", items: ["Домашнее молоко, сметана, творог", "Мясо, птица, домашние яйца", "Мёд и продукты пчеловодства"] }, { title: "Огород и дикоросы", items: ["Картофель и овощи", "Ягоды, грибы, орех", "Саженцы и рассада"] }], services: ["Разместить продукцию ЛПХ", "Свежие предложения за сегодня"] },
@@ -339,13 +337,11 @@
       { name: "Работа", icon: "💼", groups: [{ title: "Вакансии", items: ["Водители и трактористы", "Лесозаготовка и пилорамы", "Торговля, сфера услуг, вахта"] }, { title: "Подработка", items: ["Разовая помощь по хозяйству", "Резюме соискателей"] }], services: ["Разместить вакансию", "Свежие вакансии районов"] },
       { name: "Разное", icon: "📌", groups: [{ title: "Для дома и семьи", items: ["Мебель и бытовая техника", "Одежда и детские товары", "Стройматериалы и пиломатериал"] }, { title: "Сообщество", items: ["Отдам даром", "Бюро находок и потеряшки"] }], services: ["Подать объявление бесплатно"] }
     ];
-
     var DEMO_ADS = [
       { id: "demo-1", category: "Дрова, сено, уголь", district: "Абанский район", place: "п. Абан", title: "Дрова берёзовые колотые с доставкой", price: 2500, desc: "Сухая берёза, честный объём, привезём в день заказа по району.", contact: "+7 (902) 000-11-22", icon: "🪵", image_url: "", dealType: "Продам", tags: ["Дрова берёзовые", "Доставка по району"], created: 1735500000 },
       { id: "demo-2", category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка", title: "Заброска на рыбалку и аренда бани", price: 0, desc: "Доставка до таёжных стоянок на УАЗе, ночлег и баня на берегу.", contact: "@taiga_usolka", icon: "🎣", image_url: "", dealType: "Услуга", tags: ["Заброска на Усолку и Бирюсу"], created: 1735510000 },
       { id: "demo-3", category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское", title: "Домашнее молоко, сметана и творог", price: 350, desc: "Свежая утренняя молочная продукция со своего подворья.", contact: "+7 (913) 000-33-44", icon: "🌾", image_url: "", dealType: "Продам", tags: ["Свежее / Своего хозяйства"], created: 1735520000 }
     ];
-
     var selectedDistrict = "Все районы", selectedCategory = "Все рубрики", selectedSubQuery = "";
     var hoveredMegaCat = CATEGORY_TREE[0].name, isModerator = false, modPassword = "";
     var selectedDealType = "Продам", photoSlots = ["", "", ""], activeSlotIndex = 0, ads = [];
@@ -354,24 +350,22 @@
     function escapeAttr(str) { return String(str || "").replace(/['"\\]/g, ""); }
     function formatContactHtml(raw) {
       var safe = escapeHtml(raw);
-      safe = safe.replace(/(\+7|8|7|9)[\s\-\(]*\d{2,3}[\s\-\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g, function(match) {
-        var digits = match.replace(/\D/g, "");
-        if (digits.length === 11 && (digits[0] === "8" || digits[0] === "9")) digits = "7" + digits.slice(1);
-        else if (digits.length === 10 && digits[0] === "9") digits = "7" + digits;
-        return '<a href="tel:+' + digits + '" title="Позвонить">' + match + '</a>';
+      safe = safe.replace(/(\+7|8|7|9)[\s\-\(]*\d{2,3}[\s\-\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g, function(m) {
+        var d = m.replace(/\D/g, "");
+        if (d.length === 11 && (d[0] === "8" || d[0] === "9")) d = "7" + d.slice(1);
+        else if (d.length === 10 && d[0] === "9") d = "7" + d;
+        return '<a href="tel:+' + d + '">' + m + '</a>';
       });
-      safe = safe.replace(/@([a-zA-Z0-9_]{4,})/g, function(match, user) {
-        return '<a href="https://' + 't.me/' + user + '" target="_blank" rel="noopener" title="Написать в Telegram">' + match + '</a>';
-      });
+      safe = safe.replace(/@([a-zA-Z0-9_]{4,})/g, function(m, u) { return '<a href="https://' + 't.me/' + u + '" target="_blank" rel="noopener">' + m + '</a>'; });
       return safe;
     }
     function getCategoryIcon(catName) {
       if (catName === "Все рубрики") return "🗂";
-      var found = CATEGORY_TREE.find(function(c) { return c.name === catName; });
-      return found ? found.icon : "📌";
+      var f = CATEGORY_TREE.find(function(c) { return c.name === catName; });
+      return f ? f.icon : "📌";
     }
-    function openAddModal(preselectCategory) {
-      if (preselectCategory && preselectCategory !== "Все рубрики") document.getElementById("adCategory").value = preselectCategory;
+    function openAddModal(preCat) {
+      if (preCat && preCat !== "Все рубрики") document.getElementById("adCategory").value = preCat;
       else if (selectedCategory !== "Все рубрики") document.getElementById("adCategory").value = selectedCategory;
       if (selectedDistrict !== "Все районы") document.getElementById("adDistrict").value = selectedDistrict;
       onCategoryChange();
@@ -381,11 +375,9 @@
       var catName = document.getElementById("adCategory").value;
       var isJob = (selectedDealType === "Работа" || catName === "Работа");
       var isService = (selectedDealType === "Услуга" || catName === "Трактор и услуги");
-
       document.getElementById("goodsParamsRow").classList.toggle("hidden-block", isJob || isService);
       document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
       document.getElementById("freePresetBtn").classList.toggle("hidden-block", isJob);
-
       document.getElementById("sec2Title").textContent = isJob ? "2. Условия работы и описание" : "2. Внешний вид и описание";
       document.getElementById("sec3Title").textContent = isJob ? "3. Зарплата" : "3. Цена";
       document.getElementById("priceLabel").textContent = isJob ? "Зарплата в рублях" : "Стоимость в рублях";
@@ -395,29 +387,20 @@
       selectedDealType = btn.dataset.val;
       document.querySelectorAll("#dealTypeGroup .pill-radio").forEach(function(b) { b.classList.remove("active"); });
       btn.classList.add("active");
-      if (selectedDealType === "Работа") {
-        document.getElementById("adCategory").value = "Работа";
-        updateFormSubcategories();
-      } else if (selectedDealType === "Отдам даром") {
-        setPricePreset(0, "Бесплатно");
-      }
+      if (selectedDealType === "Работа") { document.getElementById("adCategory").value = "Работа"; updateFormSubcategories(); }
+      else if (selectedDealType === "Отдам даром") setPricePreset(0, "Бесплатно");
       syncFormFieldsVisibility();
     }
     function onCategoryChange() {
       var catName = document.getElementById("adCategory").value;
       if (catName === "Работа" && selectedDealType !== "Работа") {
         selectedDealType = "Работа";
-        document.querySelectorAll("#dealTypeGroup .pill-radio").forEach(function(b) {
-          b.classList.toggle("active", b.dataset.val === "Работа");
-        });
+        document.querySelectorAll("#dealTypeGroup .pill-radio").forEach(function(b) { b.classList.toggle("active", b.dataset.val === "Работа"); });
       }
       updateFormSubcategories();
       syncFormFieldsVisibility();
     }
-    function setPricePreset(val, label) {
-      document.getElementById("adPrice").value = val;
-      document.getElementById("priceModeHint").textContent = "Выбрано: " + label;
-    }
+    function setPricePreset(val, label) { document.getElementById("adPrice").value = val; document.getElementById("priceModeHint").textContent = "Выбрано: " + label; }
     function updateFormSubcategories() {
       var catName = document.getElementById("adCategory").value;
       var subSelect = document.getElementById("adSubcategory");
@@ -425,78 +408,75 @@
       var catObj = CATEGORY_TREE.find(function(c) { return c.name === catName; });
       if (catObj) {
         catObj.groups.forEach(function(group) {
-          var optGroup = document.createElement("optgroup");
-          optGroup.label = group.title;
-          group.items.forEach(function(item) { optGroup.appendChild(new Option(item, item)); });
-          subSelect.appendChild(optGroup);
+          var og = document.createElement("optgroup");
+          og.label = group.title;
+          group.items.forEach(function(item) { og.appendChild(new Option(item, item)); });
+          subSelect.appendChild(og);
         });
       }
     }
-    function triggerSlotUpload(index) { activeSlotIndex = index; document.getElementById("multiPhotoInput").click(); }
+    function triggerSlotUpload(i) { activeSlotIndex = i; document.getElementById("multiPhotoInput").click(); }
     function compressImageFile(file, maxSide, quality) {
       return new Promise(function(resolve, reject) {
-        var reader = new FileReader();
-        reader.onerror = function() { reject(new Error("Read error")); };
-        reader.onload = function(e) {
+        var r = new FileReader();
+        r.onerror = function() { reject(new Error("err")); };
+        r.onload = function(e) {
           var img = new Image();
-          img.onerror = function() { reject(new Error("Image error")); };
+          img.onerror = function() { reject(new Error("err")); };
           img.onload = function() {
             var w = img.width, h = img.height;
-            if (w > maxSide || h > maxSide) {
-              if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
-              else { w = Math.round((w * maxSide) / h); h = maxSide; }
-            }
-            var canvas = document.createElement("canvas");
-            canvas.width = w; canvas.height = h;
-            var ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#ffffff";
+            if (w > maxSide || h > maxSide) { if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; } else { w = Math.round((w * maxSide) / h); h = maxSide; } }
+            var c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            var ctx = c.getContext("2d");
+            ctx.fillStyle = "#fff";
             ctx.fillRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", quality));
+            resolve(c.toDataURL("image/jpeg", quality));
           };
           img.src = e.target.result;
         };
-        reader.readAsDataURL(file);
+        r.readAsDataURL(file);
       });
     }
-    async function handleMultiPhotoSelect(event) {
-      var files = Array.from(event.target.files || []);
+    async function handleMultiPhotoSelect(e) {
+      var files = Array.from(e.target.files || []);
       if (!files.length) return;
       var hint = document.getElementById("photoStatusHint");
       hint.textContent = "Сжимаем фото...";
-      var slotCursor = activeSlotIndex;
+      var cur = activeSlotIndex;
       for (var i = 0; i < files.length; i++) {
-        if (slotCursor > 2) break;
+        if (cur > 2) break;
         try {
-          var compressed = await compressImageFile(files[i], 800, 0.72);
-          if (Math.round((compressed.length * 3) / 4 / 1024) > 350) compressed = await compressImageFile(files[i], 640, 0.62);
-          photoSlots[slotCursor] = compressed;
-          slotCursor++;
+          var cmp = await compressImageFile(files[i], 800, 0.72);
+          if (Math.round((cmp.length * 3) / 4 / 1024) > 350) cmp = await compressImageFile(files[i], 640, 0.62);
+          photoSlots[cur] = cmp;
+          cur++;
         } catch (err) {}
       }
-      event.target.value = "";
+      e.target.value = "";
       renderPhotoSlots();
-      var count = photoSlots.filter(Boolean).length;
-      hint.textContent = count ? ("Загружено фото: " + count + " из 3") : "Первое фото — главное";
+      var cnt = photoSlots.filter(Boolean).length;
+      hint.textContent = cnt ? ("Загружено фото: " + cnt + " из 3") : "Первое фото — главное";
     }
-    function removePhotoSlot(e, index) {
+    function removePhotoSlot(e, i) {
       e.stopPropagation();
-      photoSlots[index] = "";
-      var compacted = photoSlots.filter(Boolean);
-      photoSlots = [compacted[0] || "", compacted[1] || "", compacted[2] || ""];
+      photoSlots[i] = "";
+      var c = photoSlots.filter(Boolean);
+      photoSlots = [c[0] || "", c[1] || "", c[2] || ""];
       renderPhotoSlots();
-      document.getElementById("photoStatusHint").textContent = compacted.length ? ("Загружено фото: " + compacted.length + " из 3") : "Первое фото — главное";
+      document.getElementById("photoStatusHint").textContent = c.length ? ("Загружено фото: " + c.length + " из 3") : "Первое фото — главное";
     }
     function renderPhotoSlots() {
       for (var i = 0; i < 3; i++) {
-        var slotEl = document.getElementById("slot-" + i);
+        var s = document.getElementById("slot-" + i);
         if (photoSlots[i]) {
-          slotEl.className = "photo-slot filled";
-          var badge = (i === 0) ? '<span class="photo-slot-badge">Главное</span>' : '';
-          slotEl.innerHTML = '<img src="' + photoSlots[i] + '" alt="Фото">' + badge + '<button type="button" class="photo-slot-del" onclick="removePhotoSlot(event, ' + i + ')">✕</button>';
+          s.className = "photo-slot filled";
+          var b = (i === 0) ? '<span class="photo-slot-badge">Главное</span>' : '';
+          s.innerHTML = '<img src="' + photoSlots[i] + '">' + b + '<button type="button" class="photo-slot-del" onclick="removePhotoSlot(event,' + i + ')">✕</button>';
         } else {
-          slotEl.className = "photo-slot";
-          slotEl.innerHTML = (i === 0) ? '<span style="font-size:22px;">📷</span><span style="font-size:12px; font-weight:600; color:var(--primary-hover);">Главное фото</span>' : '<span style="font-size:20px;">➕</span><span style="font-size:12px; color:var(--muted);">Доп. фото ' + (i + 1) + '</span>';
+          s.className = "photo-slot";
+          s.innerHTML = (i === 0) ? '<span style="font-size:22px;">📷</span><span style="font-size:12px;font-weight:600;color:var(--primary-hover);">Главное фото</span>' : '<span style="font-size:20px;">➕</span><span style="font-size:12px;color:var(--muted);">Доп. фото ' + (i + 1) + '</span>';
         }
       }
     }
@@ -510,12 +490,14 @@
         if (data.ok && Array.isArray(data.ads) && data.ads.length > 0) {
           ads = data.ads.map(function(item) {
             var place = "", dealType = "", tags = [], cleanDesc = item.description || "";
-            var metaMatch = cleanDesc.match(/^\[(.*?)\]\s*(.*)\$/s);
-            if (metaMatch) {
-              var parts = metaMatch[1].split("|").map(function(s) { return s.trim(); }).filter(Boolean);
-              place = parts[0] || "";
-              if (parts.length > 1) { dealType = parts[1]; tags = parts.slice(2); }
-              cleanDesc = metaMatch[2];
+            if (cleanDesc.charAt(0) === "[") {
+              var endIdx = cleanDesc.indexOf("]");
+              if (endIdx > 0) {
+                var parts = cleanDesc.slice(1, endIdx).split("|").map(function(s) { return s.trim(); }).filter(Boolean);
+                place = parts[0] || "";
+                if (parts.length > 1) { dealType = parts[1]; tags = parts.slice(2); }
+                cleanDesc = cleanDesc.slice(endIdx + 1).trim();
+              }
             }
             return { id: item.id, category: item.category, district: item.district, place: place, dealType: dealType, tags: tags, title: item.title, price: Number(item.price) || 0, desc: cleanDesc, contact: item.contact, image_url: item.image_url || "", icon: getCategoryIcon(item.category), created: item.created_at ? Math.floor(new Date(item.created_at + "Z").getTime() / 1000) : item.id };
           });
@@ -531,7 +513,7 @@
         btn.type = "button";
         btn.className = "district-option" + (d.name === selectedDistrict ? " active" : "");
         btn.dataset.district = d.name;
-        btn.innerHTML = '<div><div>' + escapeHtml(d.name) + '</div><div class="district-sub">' + escapeHtml(d.sub) + '</div></div><span class="check-mark" style="color:#1d5e3a; font-weight:800;">' + (d.name === selectedDistrict ? "✓" : "") + '</span>';
+        btn.innerHTML = '<div><div>' + escapeHtml(d.name) + '</div><div class="district-sub">' + escapeHtml(d.sub) + '</div></div><span class="check-mark" style="color:#1d5e3a;font-weight:800;">' + (d.name === selectedDistrict ? "✓" : "") + '</span>';
         btn.onclick = function() { selectedDistrict = d.name; document.getElementById("currentDistrictLabel").textContent = d.name; updateFiltersUI(); closeModal("modal-district"); renderAds(); };
         distList.appendChild(btn);
         if (d.name !== "Все районы") adDist.add(new Option(d.name, d.name));
@@ -574,16 +556,16 @@
     function renderMegaMenuRight(catName) {
       var rightBox = document.getElementById("megaRight");
       var cat = CATEGORY_TREE.find(function(c) { return c.name === catName; }) || CATEGORY_TREE[0];
-      var safeCatAttr = escapeAttr(cat.name);
+      var safeCat = escapeAttr(cat.name);
       var groupsHtml = "";
-      cat.groups.forEach(function(group) {
+      cat.groups.forEach(function(g) {
         var itemsHtml = "";
-        group.items.forEach(function(subItem) { itemsHtml += '<li><button type="button" onclick="selectSubcategory(\'' + safeCatAttr + '\',\'' + escapeAttr(subItem) + '\')">' + escapeHtml(subItem) + '</button></li>'; });
-        groupsHtml += '<div class="mega-sub-group"><h4>' + escapeHtml(group.title) + '</h4><ul class="mega-sub-list">' + itemsHtml + '</ul></div>';
+        g.items.forEach(function(sub) { itemsHtml += '<li><button type="button" onclick="selectSubcategory(\'' + safeCat + '\',\'' + escapeAttr(sub) + '\')">' + escapeHtml(sub) + '</button></li>'; });
+        groupsHtml += '<div class="mega-sub-group"><h4>' + escapeHtml(g.title) + '</h4><ul class="mega-sub-list">' + itemsHtml + '</ul></div>';
       });
-      var servicesHtml = "";
-      (cat.services || []).forEach(function(srv) { servicesHtml += '<li><button type="button" onclick="handleMegaService(\'' + safeCatAttr + '\',\'' + escapeAttr(srv) + '\')">' + escapeHtml(srv) + '</button></li>'; });
-      rightBox.innerHTML = '<h3 class="mega-right-title" onclick="selectCategory(\'' + safeCatAttr + '\',\'\');closeMegaMenu();">' + escapeHtml(cat.name) + ' ›</h3><div class="mega-right-body"><div class="mega-sub-columns">' + groupsHtml + '</div><div class="mega-services-card"><h4>Быстрые действия</h4><ul class="mega-services-list">' + servicesHtml + '</ul></div></div>';
+      var srvHtml = "";
+      (cat.services || []).forEach(function(s) { srvHtml += '<li><button type="button" onclick="handleMegaService(\'' + safeCat + '\',\'' + escapeAttr(s) + '\')">' + escapeHtml(s) + '</button></li>'; });
+      rightBox.innerHTML = '<h3 class="mega-right-title" onclick="selectCategory(\'' + safeCat + '\',\'\');closeMegaMenu();">' + escapeHtml(cat.name) + ' ›</h3><div class="mega-right-body"><div class="mega-sub-columns">' + groupsHtml + '</div><div class="mega-services-card"><h4>Быстрые действия</h4><ul class="mega-services-list">' + srvHtml + '</ul></div></div>';
     }
     function selectCategory(catName, subText) {
       selectedCategory = catName; selectedSubQuery = subText || "";
@@ -591,70 +573,123 @@
       updateFiltersUI(); renderAds();
     }
     function selectSubcategory(catName, subLabel) {
-      var keyword = subLabel.split(/[\s,]+/)[0].toLowerCase();
+      var kw = subLabel.split(/[\s,]+/)[0].toLowerCase();
       selectedCategory = catName; selectedSubQuery = subLabel;
-      document.getElementById("searchInput").value = keyword.length > 3 ? keyword.slice(0, -1) : keyword;
+      document.getElementById("searchInput").value = kw.length > 3 ? kw.slice(0, -1) : kw;
       updateFiltersUI(); closeMegaMenu(); renderAds();
     }
-    function handleMegaService(catName, actionLabel) {
+    function handleMegaService(catName, act) {
       closeMegaMenu();
-      var lower = actionLabel.toLowerCase();
-      if (lower.indexOf("подать") !== -1 || lower.indexOf("разместить") !== -1 || lower.indexOf("добавить") !== -1 || lower.indexOf("продать") !== -1 || lower.indexOf("предложить") !== -1) openAddModal(catName);
-      else if (lower.indexOf("абан") !== -1) { selectedDistrict = "Абанский район"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(catName, ""); }
-      else if (lower.indexOf("тасеев") !== -1 || lower.indexOf("усолка") !== -1) { selectedDistrict = "Тасеевский район"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(catName, ""); }
-      else if (lower.indexOf("канск") !== -1) { selectedDistrict = "Канск и окрестности"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(catName, ""); }
-      else if (lower.indexOf("недорог") !== -1) { document.getElementById("sortSelect").value = "cheap"; selectCategory(catName, ""); }
+      var low = act.toLowerCase();
+      if (low.indexOf("подать") !== -1 || low.indexOf("разместить") !== -1 || low.indexOf("добавить") !== -1 || low.indexOf("продать") !== -1 || low.indexOf("предложить") !== -1) openAddModal(catName);
+      else if (low.indexOf("абан") !== -1) { selectedDistrict = "Абанский район"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(catName, ""); }
+      else if (low.indexOf("тасеев") !== -1 || low.indexOf("усолка") !== -1) { selectedDistrict = "Тасеевский район"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(catName, ""); }
+      else if (low.indexOf("канск") !== -1) { selectedDistrict = "Канск и окрестности"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(catName, ""); }
+      else if (low.indexOf("недорог") !== -1) { document.getElementById("sortSelect").value = "cheap"; selectCategory(catName, ""); }
       else selectCategory(catName, "");
     }
     function resetSubFilter() { selectedSubQuery = ""; document.getElementById("searchInput").value = ""; renderAds(); }
-    function toggleMegaMenu() { var isOpen = document.getElementById("viMegaDropdown").classList.toggle("open"); document.getElementById("megaMenuBtn").textContent = isOpen ? "✕ Все категории" : "☰ Все категории"; }
+    function toggleMegaMenu() { var open = document.getElementById("viMegaDropdown").classList.toggle("open"); document.getElementById("megaMenuBtn").textContent = open ? "✕ Все категории" : "☰ Все категории"; }
     function closeMegaMenu() { document.getElementById("viMegaDropdown").classList.remove("open"); document.getElementById("megaMenuBtn").textContent = "☰ Все категории"; }
     function updateFiltersUI() {
       document.querySelectorAll(".vi-cat-card").forEach(function(el) { el.classList.toggle("active", el.dataset.category === selectedCategory); });
-      document.querySelectorAll(".district-option").forEach(function(el) { var isAct = el.dataset.district === selectedDistrict; el.classList.toggle("active", isAct); el.querySelector(".check-mark").textContent = isAct ? "✓" : ""; });
+      document.querySelectorAll(".district-option").forEach(function(el) { var a = el.dataset.district === selectedDistrict; el.classList.toggle("active", a); el.querySelector(".check-mark").textContent = a ? "✓" : ""; });
     }
     function renderAds() {
-      var query = document.getElementById("searchInput").value.trim().toLowerCase();
+      var q = document.getElementById("searchInput").value.trim().toLowerCase();
       var sort = document.getElementById("sortSelect").value;
       var grid = document.getElementById("adsGrid");
       var filtered = ads.filter(function(item) {
-        var matchDist = selectedDistrict === "Все районы" || item.district === selectedDistrict;
-        var matchCat = selectedCategory === "Все рубрики" || item.category === selectedCategory;
-        var searchable = (item.title + " " + item.desc + " " + item.place + " " + (item.tags || []).join(" ")).toLowerCase();
-        return matchDist && matchCat && (!query || searchable.indexOf(query) !== -1);
+        var mDist = selectedDistrict === "Все районы" || item.district === selectedDistrict;
+        var mCat = selectedCategory === "Все рубрики" || item.category === selectedCategory;
+        var txt = (item.title + " " + item.desc + " " + item.place + " " + (item.tags || []).join(" ")).toLowerCase();
+        return mDist && mCat && (!q || txt.indexOf(q) !== -1);
       });
       if (sort === "cheap") filtered.sort(function(a, b) { return (a.price || 9999999) - (b.price || 9999999); });
       else filtered.sort(function(a, b) { return b.created - a.created; });
-
-      var subBadge = selectedSubQuery ? '<span class="active-tag">' + escapeHtml(selectedSubQuery) + ' <button type="button" onclick="resetSubFilter()">✕</button></span>' : '';
-      document.getElementById("counterText").innerHTML = escapeHtml(selectedCategory) + ' • ' + escapeHtml(selectedDistrict) + ': найдено ' + filtered.length + ' ' + subBadge;
-
-      if (!filtered.length) {
-        grid.innerHTML = '<p>По выбранным параметрам объявлений пока нет. ' + (selectedSubQuery ? '<button type="button" class="btn" onclick="resetSubFilter()">Сбросить уточнение</button>' : 'Станьте первым!') + '</p>';
-        return;
-      }
+      var badge = selectedSubQuery ? '<span class="active-tag">' + escapeHtml(selectedSubQuery) + ' <button type="button" onclick="resetSubFilter()">✕</button></span>' : '';
+      document.getElementById("counterText").innerHTML = escapeHtml(selectedCategory) + ' • ' + escapeHtml(selectedDistrict) + ': найдено ' + filtered.length + ' ' + badge;
+      if (!filtered.length) { grid.innerHTML = '<p>По выбранным параметрам объявлений пока нет.</p>'; return; }
       grid.innerHTML = "";
       filtered.forEach(function(ad) {
         var card = document.createElement("article");
         card.className = "card";
         var priceLabel = ad.price > 0 ? ad.price.toLocaleString("ru-RU") + " ₽" : (ad.dealType === "Отдам даром" ? "Бесплатно" : "Договорная");
-        var locationText = ad.place ? escapeHtml(ad.district) + " • " + escapeHtml(ad.place) : escapeHtml(ad.district);
-        var mediaHtml = (ad.image_url && ad.image_url.indexOf("data:image/") === 0) ? '<div class="card-img-blur" style="background-image:url(\'' + ad.image_url + '\')"></div><img src="' + ad.image_url + '" alt="' + escapeHtml(ad.title) + '" onclick="openFullPhoto(this.src)">' : (ad.icon || "📌");
-        var dealBadgeHtml = ad.dealType ? '<span class="card-badge">' + escapeHtml(ad.dealType) + '</span>' : '';
-        var tagsHtml = (ad.tags && ad.tags.length) ? '<div class="card-tags">' + ad.tags.map(function(t) { return '<span class="card-mini-tag">' + escapeHtml(t) + '</span>'; }).join("") + '</div>' : '';
-        var delBtnHtml = isModerator ? '<button type="button" class="btn btn-danger" onclick="deleteAd(\'' + escapeAttr(ad.id) + '\')">🗑 Удалить</button>' : '';
-        card.innerHTML = '<div class="card-img">' + dealBadgeHtml + mediaHtml + '</div><div class="card-body"><div class="card-meta"><span>' + locationText + '</span><span>' + escapeHtml(ad.category) + '</span></div><h3 class="card-title">' + escapeHtml(ad.title) + '</h3><div class="card-price">' + priceLabel + '</div>' + tagsHtml + '<p class="card-desc">' + escapeHtml(ad.desc) + '</p><div class="card-footer"><span class="contact-pill">' + formatContactHtml(ad.contact) + '</span>' + delBtnHtml + '</div></div>';
+        var loc = ad.place ? escapeHtml(ad.district) + " • " + escapeHtml(ad.place) : escapeHtml(ad.district);
+        var media = (ad.image_url && ad.image_url.indexOf("data:image/") === 0) ? '<div class="card-img-blur" style="background-image:url(\'' + ad.image_url + '\')"></div><img src="' + ad.image_url + '" onclick="openFullPhoto(this.src)">' : (ad.icon || "📌");
+        var dBadge = ad.dealType ? '<span class="card-badge">' + escapeHtml(ad.dealType) + '</span>' : '';
+        var tags = (ad.tags && ad.tags.length) ? '<div class="card-tags">' + ad.tags.map(function(t) { return '<span class="card-mini-tag">' + escapeHtml(t) + '</span>'; }).join("") + '</div>' : '';
+        var del = isModerator ? '<button type="button" class="btn btn-danger" onclick="deleteAd(\'' + escapeAttr(ad.id) + '\')">🗑 Удалить</button>' : '';
+        card.innerHTML = '<div class="card-img">' + dBadge + media + '</div><div class="card-body"><div class="card-meta"><span>' + loc + '</span><span>' + escapeHtml(ad.category) + '</span></div><h3 class="card-title">' + escapeHtml(ad.title) + '</h3><div class="card-price">' + priceLabel + '</div>' + tags + '<p class="card-desc">' + escapeHtml(ad.desc) + '</p><div class="card-footer"><span class="contact-pill">' + formatContactHtml(ad.contact) + '</span>' + del + '</div></div>';
         grid.appendChild(card);
       });
     }
     async function submitAd(e) {
       e.preventDefault();
-      var form = e.target;
-      var submitBtn = form.querySelector('button[type="submit"]');
-      var originalBtnText = submitBtn.textContent;
+      var form = e.target, btn = form.querySelector('button[type="submit"]'), orig = btn.textContent;
       var catName = document.getElementById("adCategory").value;
       var isJob = (selectedDealType === "Работа" || catName === "Работа");
       var isService = (selectedDealType === "Услуга" || catName === "Трактор и услуги");
-
       var place = document.getElementById("adPlace").value.trim();
-      var subcat = document.getElementById("
+      var subcat = document.getElementById("adSubcategory").value;
+      var rawDesc = document.getElementById("adDesc").value.trim();
+      var sName = document.getElementById("adSellerName").value.trim();
+      var cMethod = document.getElementById("adContactMethod").value;
+      var rawContact = document.getElementById("adContact").value.trim();
+      var meta = [place, selectedDealType, subcat];
+      if (isJob) { meta.push(document.getElementById("adJobSchedule").value); meta.push(document.getElementById("adJobExperience").value); }
+      else if (!isService) {
+        var cond = document.getElementById("adCondition").value, deliv = document.getElementById("adDelivery").value;
+        if (cond) meta.push(cond);
+        if (deliv) meta.push(deliv);
+      }
+      var payload = {
+        category: catName,
+        district: document.getElementById("adDistrict").value,
+        title: document.getElementById("adTitle").value.trim(),
+        price: Number(document.getElementById("adPrice").value) || 0,
+        description: "[" + meta.join(" | ") + "] " + rawDesc,
+        contact: sName ? (sName + ": " + rawContact + " (" + cMethod + ")") : (rawContact + " (" + cMethod + ")"),
+        image_url: photoSlots.find(Boolean) || ""
+      };
+      btn.disabled = true; btn.textContent = "Публикуем...";
+      try {
+        var res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        var result = await res.json();
+        if (result.ok) {
+          alert(result.message || "Объявление опубликовано!");
+          form.reset(); photoSlots = ["", "", ""]; renderPhotoSlots();
+          document.getElementById("titleCounter").textContent = "0";
+          document.getElementById("photoStatusHint").textContent = "Первое фото — главное";
+          syncFormFieldsVisibility(); closeModal("modal-add"); await loadAds();
+        } else { alert(result.error || "Ошибка публикации."); }
+      } catch (err) { alert("Ошибка соединения с сервером."); }
+      finally { btn.disabled = false; btn.textContent = orig; }
+    }
+    async function deleteAd(id) {
+      if (!confirm("Удалить объявление навсегда?")) return;
+      try {
+        var res = await fetch(API_URL + "?id=" + encodeURIComponent(id), { method: "DELETE", headers: { "X-Admin-Pass": modPassword } });
+        var result = await res.json();
+        if (result.ok) { ads = ads.filter(function(a) { return String(a.id) !== String(id); }); renderAds(); }
+        else { alert(result.error || "Ошибка удаления."); isModerator = false; modPassword = ""; document.getElementById("modBtn").textContent = "🔐 Модерация"; renderAds(); }
+      } catch (err) { alert("Ошибка соединения с сервером."); }
+    }
+    function toggleMod(en) {
+      if (en) {
+        var p = document.getElementById("modPass").value.trim();
+        if (!p) { alert("Введите пароль модератора"); return; }
+        modPassword = p; document.getElementById("modBtn").textContent = "🔓 Модерация (активна)";
+      } else { modPassword = ""; document.getElementById("modBtn").textContent = "🔐 Модерация"; }
+      isModerator = en; closeModal("modal-mod"); renderAds();
+    }
+    function openModal(id) { document.getElementById(id).showModal(); }
+    function closeModal(id) { document.getElementById(id).close(); }
+    document.addEventListener("click", function(e) {
+      var m = document.getElementById("viMegaDropdown");
+      if (m.classList.contains("open") && !e.target.closest("#viMegaDropdown") && !e.target.closest("#megaMenuBtn")) closeMegaMenu();
+    });
+    initUI();
+  </script>
+</body>
+</html>
