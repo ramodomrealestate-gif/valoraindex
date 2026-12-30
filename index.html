@@ -265,14 +265,8 @@
                   <input type="text" id="adRealtyArea" placeholder="Например: 54">
                 </div>
                 <div class="form-group">
-                  <label for="adRealtyRepair">Ремонт / Состояние</label>
-                  <select id="adRealtyRepair">
-                    <option value="">Не указывать</option>
-                    <option value="Косметический ремонт">Косметический ремонт</option>
-                    <option value="Евроремонт">Евроремонт</option>
-                    <option value="Требует ремонта">Требует ремонта</option>
-                    <option value="Без отделки">Без отделки</option>
-                  </select>
+                  <label for="adRealtyRepair" id="realtyExtraLabel">Ремонт / Состояние</label>
+                  <select id="adRealtyRepair"></select>
                 </div>
               </div>
             </div>
@@ -582,9 +576,32 @@
 
       if (isRealty) {
         var subType = labels[1] || "";
-        var isLandOrGarage = (subType === "Земельные участки" || subType === "Гаражи и машиноместа" || subType === "Коммерческая недвижимость");
-        document.getElementById("realtyRoomsRow").classList.toggle("hidden-block", isLandOrGarage);
-        document.getElementById("realtyAreaLabel").textContent = (subType === "Земельные участки") ? "Площадь участка (соток)" : "Общая площадь (м²)";
+        var isLand = (subType === "Земельные участки");
+        var isGarageOrComm = (subType === "Гаражи и машиноместа" || subType === "Коммерческая недвижимость");
+        document.getElementById("realtyRoomsRow").classList.toggle("hidden-block", isLand || isGarageOrComm);
+        document.getElementById("realtyAreaLabel").textContent = isLand ? "Площадь участка (соток)" : "Общая площадь (м²)";
+        document.getElementById("adRealtyArea").placeholder = isLand ? "Например: 10" : "Например: 54";
+
+        var extraLabel = document.getElementById("realtyExtraLabel");
+        var extraSelect = document.getElementById("adRealtyRepair");
+        extraSelect.innerHTML = "";
+        var opts = ["Не указывать"];
+        if (isLand) {
+          extraLabel.textContent = "Категория земель";
+          opts = opts.concat(["ИЖС (под строительство дома)", "ЛПХ (личное подсобное хозяйство)", "СНТ / ДНП (дача, садоводство)", "Земли сельхозназначения / Пай"]);
+        } else if (subType === "Гаражи и машиноместа") {
+          extraLabel.textContent = "Тип гаража";
+          opts = opts.concat(["Капитальный (кирпич / блок)", "Металлический", "Деревянный", "Машиноместо / Навес"]);
+        } else if (subType === "Коммерческая недвижимость") {
+          extraLabel.textContent = "Назначение помещения";
+          opts = opts.concat(["Свободного назначения", "Торговое помещение", "Склад / Производство / База", "Офис"]);
+        } else {
+          extraLabel.textContent = "Ремонт / Состояние";
+          opts = opts.concat(["Косметический ремонт", "Евроремонт", "Требует ремонта", "Без отделки"]);
+        }
+        opts.forEach(function(o) {
+          extraSelect.add(new Option(o, o === "Не указывать" ? "" : o));
+        });
       }
 
       document.getElementById("freePresetBtn").classList.toggle("hidden-block", isJob || isRealty);
@@ -685,94 +702,7 @@
       } catch (err) { ads = DEMO_ADS.slice(); }
       renderAds();
     }
-    function initUI() {
-      var catGrid = document.getElementById("viCatGrid"), distList = document.getElementById("districtModalList");
-      var adDist = document.getElementById("adDistrict");
-      DISTRICTS_DATA.forEach(function(d) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "district-option" + (d.name === selectedDistrict ? " active" : "");
-        btn.dataset.district = d.name;
-        btn.innerHTML = '<div><div>' + escapeHtml(d.name) + '</div><div class="district-sub">' + escapeHtml(d.sub) + '</div></div><span class="check-mark" style="color:#1d5e3a;font-weight:800;">' + (d.name === selectedDistrict ? "✓" : "") + '</span>';
-        btn.onclick = function() { selectedDistrict = d.name; document.getElementById("currentDistrictLabel").textContent = d.name; updateFiltersUI(); closeModal("modal-district"); renderAds(); };
-        distList.appendChild(btn);
-        if (d.name !== "Все районы") adDist.add(new Option(d.name, d.name));
-      });
-      var allTiles = [{ name: "Все рубрики", icon: "🗂" }].concat(CATEGORY_TREE);
-      allTiles.forEach(function(c) {
-        var card = document.createElement("button");
-        card.type = "button";
-        card.className = "vi-cat-card" + (c.name === selectedCategory ? " active" : "");
-        card.dataset.category = c.name;
-        card.innerHTML = '<span class="cat-icon">' + c.icon + '</span><span class="cat-name">' + escapeHtml(c.name) + '</span>';
-        card.onclick = function() { selectCategory(c.name, ""); };
-        catGrid.appendChild(card);
-      });
-      renderMegaMenuLeft();
-      renderMegaMenuRight(hoveredMegaCat);
-      loadAds();
-    }
-    function renderMegaMenuLeft() {
-      var leftBox = document.getElementById("megaLeft");
-      leftBox.innerHTML = "";
-      var allRow = document.createElement("div");
-      allRow.className = "mega-cat-row" + (hoveredMegaCat === "Все рубрики" ? " active" : "");
-      allRow.innerHTML = '<span class="mega-cat-left"><span>🗂</span><span>Все рубрики</span></span><span>›</span>';
-      allRow.onclick = function() { selectCategory("Все рубрики", ""); closeMegaMenu(); };
-      leftBox.appendChild(allRow);
-      CATEGORY_TREE.forEach(function(cat) {
-        var row = document.createElement("div");
-        row.className = "mega-cat-row" + (cat.name === hoveredMegaCat ? " active" : "");
-        row.dataset.cat = cat.name;
-        row.innerHTML = '<span class="mega-cat-left"><span>' + cat.icon + '</span><span>' + escapeHtml(cat.name) + '</span></span><span>›</span>';
-        row.onmouseenter = function() { hoveredMegaCat = cat.name; document.querySelectorAll(".mega-cat-row").forEach(function(r) { r.classList.toggle("active", r.dataset.cat === cat.name); }); renderMegaMenuRight(cat.name); };
-        row.onclick = function() { selectCategory(cat.name, ""); closeMegaMenu(); };
-        leftBox.appendChild(row);
-      });
-    }
-    function renderMegaMenuRight(catName) {
-      var rightBox = document.getElementById("megaRight");
-      var cat = CATEGORY_TREE.find(function(c) { return c.name === catName; }) || CATEGORY_TREE[0];
-      var safeCat = escapeAttr(cat.name);
-      var groupsHtml = "";
-      cat.groups.forEach(function(g) {
-        var itemsHtml = "";
-        g.items.forEach(function(sub) { itemsHtml += '<li><button type="button" onclick="selectSubcategory(\'' + safeCat + '\',\'' + escapeAttr(sub) + '\')">' + escapeHtml(sub) + '</button></li>'; });
-        groupsHtml += '<div class="mega-sub-group"><h4>' + escapeHtml(g.title) + '</h4><ul class="mega-sub-list">' + itemsHtml + '</ul></div>';
-      });
-      var srvHtml = "";
-      (cat.services || []).forEach(function(s) { srvHtml += '<li><button type="button" onclick="handleMegaService(\'' + safeCat + '\',\'' + escapeAttr(s) + '\')">' + escapeHtml(s) + '</button></li>'; });
-      rightBox.innerHTML = '<h3 class="mega-right-title" onclick="selectCategory(\'' + safeCat + '\',\'\');closeMegaMenu();">' + escapeHtml(cat.name) + ' ›</h3><div class="mega-right-body"><div class="mega-sub-columns">' + groupsHtml + '</div><div class="mega-services-card"><h4>Быстрые действия</h4><ul class="mega-services-list">' + srvHtml + '</ul></div></div>';
-    }
-    function selectCategory(catName, subText) {
-      selectedCategory = catName; selectedSubQuery = subText || "";
-      if (catName !== "Все рубрики") { hoveredMegaCat = catName; renderMegaMenuLeft(); renderMegaMenuRight(catName); }
-      updateFiltersUI(); renderAds();
-    }
-    function selectSubcategory(catName, subLabel) {
-      var kw = subLabel.split(/[\s,]+/)[0].toLowerCase();
-      selectedCategory = catName; selectedSubQuery = subLabel;
-      document.getElementById("searchInput").value = kw.length > 3 ? kw.slice(0, -1) : kw;
-      updateFiltersUI(); closeMegaMenu(); renderAds();
-    }
-    function handleMegaService(catName, act) {
-      closeMegaMenu();
-      var low = act.toLowerCase();
-      if (low.indexOf("подать") !== -1 || low.indexOf("разместить") !== -1 || low.indexOf("добавить") !== -1 || low.indexOf("продать") !== -1 || low.indexOf("предложить") !== -1) openAddModal(catName);
-      else if (low.indexOf("абан") !== -1) { selectedDistrict = "Абанский район"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(catName, ""); }
-      else if (low.indexOf("тасеев") !== -1 || low.indexOf("усолка") !== -1) { selectedDistrict = "Тасеевский район"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(catName, ""); }
-      else if (low.indexOf("канск") !== -1) { selectedDistrict = "Канск и окрестности"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(catName, ""); }
-      else if (low.indexOf("недорог") !== -1) { document.getElementById("sortSelect").value = "cheap"; selectCategory(catName, ""); }
-      else selectCategory(catName, "");
-    }
-    function resetSubFilter() { selectedSubQuery = ""; document.getElementById("searchInput").value = ""; renderAds(); }
-    function toggleMegaMenu() { var open = document.getElementById("viMegaDropdown").classList.toggle("open"); document.getElementById("megaMenuBtn").textContent = open ? "✕ Все категории" : "☰ Все категории"; }
-    function closeMegaMenu() { document.getElementById("viMegaDropdown").classList.remove("open"); document.getElementById("megaMenuBtn").textContent = "☰ Все категории"; }
-    function updateFiltersUI() {
-      document.querySelectorAll(".vi-cat-card").forEach(function(el) { el.classList.toggle("active", el.dataset.category === selectedCategory); });
-      document.querySelectorAll(".district-option").forEach(function(el) { var a = el.dataset.district === selectedDistrict; el.classList.toggle("active", a); el.querySelector(".check-mark").textContent = a ? "✓" : ""; });
-    }
-    function renderAds() {
+       function renderAds() {
       var q = document.getElementById("searchInput").value.trim().toLowerCase();
       var sort = document.getElementById("sortSelect").value;
       var grid = document.getElementById("adsGrid");
