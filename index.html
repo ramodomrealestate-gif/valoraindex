@@ -673,7 +673,7 @@
       } catch (err) { alert("Ошибка соединения с сервером."); }
       finally { btn.disabled = false; btn.textContent = orig; }
     }
-    async function deleteAd(id) {
+        async function deleteAd(id) {
       if (!confirm("Удалить объявление навсегда?")) return;
       try {
         var res = await fetch(API_URL + "?id=" + encodeURIComponent(id), { method: "DELETE", headers: { "X-Admin-Pass": modPassword } }), result = await res.json();
