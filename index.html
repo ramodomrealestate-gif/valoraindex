@@ -3,865 +3,679 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Valora Index — Подача объявления: Авто и техника</title>
+  <title>Валора Индекс — Межрайонный портал объявлений (Абан, Тасеево, Дзержинское, Канск)</title>
+  <meta name="description" content="Свежие частные объявления, услуги, дрова, сельхозпродукты, недвижимость и работа в Абанском, Тасеевском, Дзержинском районах и Канске.">
   <style>
-    :root {
-      --vi-primary: #167a45;
-      --vi-primary-hover: #116136;
-      --vi-mint-bg: #eef7f2;
-      --vi-mint-border: #d3e7dc;
-      --vi-text: #1c2420;
-      --vi-muted: #6e7d75;
-      --vi-border: #dce5e0;
-      --vi-bg: #f4f7f5;
-      --vi-white: #ffffff;
-      --vi-danger: #d9383a;
-      --vi-radius: 14px;
-    }
+    :root { --primary:#1d5e3a; --primary-hover:#15462b; --primary-light:#e6f2eb; --primary-soft:#d5e8dd; --bg:#f4f6f5; --surface:#fff; --text:#111827; --muted:#5f6c64; --border:#dfe5e1; --radius:12px; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    .vi-header { background:var(--surface); border-bottom:1px solid var(--border); padding:12px 0 16px; position:sticky; top:0; z-index:100; box-shadow:0 2px 10px rgba(29,94,58,.06); }
+    .container { max-width:1200px; margin:0 auto; padding:0 16px; position:relative; }
+    .vi-top-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap; }
+    .brand-link { text-decoration:none; color:inherit; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+    .brand-title { font-size:22px; font-weight:800; color:var(--primary); letter-spacing:-.02em; }
+    .brand-sub { font-size:13px; color:var(--muted); font-weight:500; }
+    .top-actions { display:flex; gap:8px; align-items:center; }
+    .btn { border:1px solid var(--border); background:var(--surface); color:var(--text); padding:9px 14px; border-radius:9px; font-size:14px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+    .btn:hover { background:var(--primary-light); }
+    .btn-primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+    .btn-primary:hover { background:var(--primary-hover); }
+    .btn-danger { background:#fee2e2; border-color:#fecaca; color:#b91c1c; padding:6px 10px; font-size:12px; }
+    .vi-search-row { display:flex; gap:8px; align-items:stretch; flex-wrap:wrap; }
+    .vi-search-box { flex:1; min-width:280px; display:flex; background:var(--primary); padding:2px; border-radius:10px; gap:2px; }
+    .vi-cat-btn, .vi-find-btn { background:var(--primary); color:#fff; border:none; padding:0 16px; font-weight:600; font-size:14px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:8px; white-space:nowrap; }
+    .vi-cat-btn:hover, .vi-find-btn:hover { background:var(--primary-hover); }
+    .vi-search-box input { flex:1; border:none; padding:10px 14px; font-size:15px; border-radius:8px; outline:none; min-width:120px; }
+    .vi-location-btn { display:flex; align-items:center; gap:6px; background:var(--primary-light); border:1px solid var(--primary-soft); border-radius:10px; padding:0 14px; height:44px; font-size:14px; font-weight:600; color:var(--primary-hover); cursor:pointer; white-space:nowrap; }
+    .vi-mega-dropdown { position:absolute; left:16px; right:16px; top:calc(100% + 8px); background:var(--surface); border:1px solid var(--border); border-radius:16px; box-shadow:0 20px 50px rgba(21,70,43,.16); display:none; grid-template-columns:270px 1fr; min-height:380px; max-height:78vh; overflow:hidden; z-index:200; }
+    .vi-mega-dropdown.open { display:grid; }
+    .mega-left { border-right:1px solid var(--border); padding:12px 8px; overflow-y:auto; background:#fff; }
+    .mega-cat-row { display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:10px; cursor:pointer; font-size:14px; font-weight:500; }
+    .mega-cat-row:hover, .mega-cat-row.active { background:var(--primary-light); color:var(--primary-hover); font-weight:600; }
+    .mega-cat-left { display:flex; align-items:center; gap:10px; }
+    .mega-right { padding:22px 26px; overflow-y:auto; display:flex; flex-direction:column; background:#fff; }
+    .mega-right-title { font-size:22px; font-weight:800; margin:0 0 18px; display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
+    .mega-right-body { display:grid; grid-template-columns:1fr 220px; gap:24px; align-items:start; }
+    .mega-sub-columns { display:grid; grid-template-columns:repeat(2,minmax(160px,1fr)); gap:20px; }
+    .mega-sub-group h4 { margin:0 0 8px; font-size:14px; font-weight:700; }
+    .mega-sub-list, .mega-services-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+    .mega-sub-list li button, .mega-services-list li button { background:none; border:none; padding:2px 0; font-size:13.5px; color:#374151; cursor:pointer; text-align:left; font-family:inherit; }
+    .mega-sub-list li button:hover, .mega-services-list li button:hover { color:var(--primary); text-decoration:underline; }
+    .mega-services-card { background:var(--primary-light); border:1px solid var(--primary-soft); border-radius:14px; padding:16px 18px; }
+    .mega-services-card h4 { margin:0 0 10px; font-size:14px; font-weight:700; color:var(--primary-hover); }
+    @media (max-width:820px) { .vi-mega-dropdown { grid-template-columns:1fr; } .mega-left { border-right:none; border-bottom:1px solid var(--border); max-height:210px; } .mega-right-body, .mega-sub-columns { grid-template-columns:1fr; } }
+    .vi-cat-grid { margin:18px auto 12px; display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:10px; }
+    .vi-cat-card { background:var(--surface); border:2px solid transparent; border-radius:var(--radius); padding:10px 10px 12px; text-align:left; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; min-height:78px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+    .vi-cat-card.active { background:var(--primary-light); border-color:var(--primary); }
+    .vi-cat-card .cat-icon { font-size:24px; margin-bottom:6px; }
+    .vi-cat-card .cat-name { font-size:12.5px; font-weight:600; line-height:1.2; }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; margin:14px 0; gap:12px; flex-wrap:wrap; }
+    .counter-text { font-size:15px; font-weight:700; }
+    .active-tag { display:inline-flex; align-items:center; gap:6px; background:var(--primary-light); color:var(--primary-hover); border:1px solid var(--primary-soft); padding:3px 10px; border-radius:999px; font-size:13px; margin-left:8px; }
+    .active-tag button { background:none; border:none; color:var(--primary-hover); font-weight:700; cursor:pointer; padding:0; }
+    .sort-select { padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface); font-size:14px; }
+    .ads-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(275px,1fr)); gap:16px; padding-bottom:48px; }
+    .card { background:var(--surface); border-radius:var(--radius); border:1px solid var(--border); overflow:hidden; display:flex; flex-direction:column; }
+    .card-img { height:195px; background:linear-gradient(135deg,#e6f2eb 0%,#f4f6f5 100%); display:flex; align-items:center; justify-content:center; font-size:46px; position:relative; overflow:hidden; }
+    .card-img-blur { position:absolute; inset:-12px; background-size:cover; background-position:center; filter:blur(12px) brightness(.92); transform:scale(1.1); opacity:.65; }
+    .card-img img { position:relative; z-index:1; width:100%; height:100%; object-fit:contain; cursor:zoom-in; }
+    .card-badge { position:absolute; top:8px; left:8px; z-index:2; background:rgba(29,94,58,.9); color:#fff; font-size:11px; font-weight:600; padding:3px 8px; border-radius:6px; }
+    .card-body { padding:14px; display:flex; flex-direction:column; flex:1; }
+    .card-meta { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted); margin-bottom:6px; flex-wrap:wrap; }
+    .card-title { margin:0 0 6px; font-size:16px; font-weight:700; color:var(--primary); }
+    .card-price { font-size:18px; font-weight:800; margin-bottom:6px; }
+    .card-tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+    .card-mini-tag { background:#f0f3f1; color:#374151; font-size:11.5px; padding:2px 7px; border-radius:5px; }
+    .card-desc { margin:0 0 14px; font-size:13.5px; color:#374151; flex:1; white-space:pre-line; }
+    .card-footer { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:10px; border-top:1px solid #f0f3f1; flex-wrap:wrap; }
+    .contact-pill { background:var(--primary-light); color:var(--primary-hover); border:1px solid var(--primary-soft); padding:6px 10px; border-radius:8px; font-size:13px; font-weight:600; }
+    .contact-pill a { color:var(--primary); text-decoration:none; border-bottom:1.5px dashed var(--primary); font-weight:700; }
+    .contact-pill a:hover { border-bottom-style:solid; color:var(--primary-hover); }
 
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-    body { margin: 0; background: var(--vi-bg); color: var(--vi-text); padding: 24px; }
+    dialog { border:none; border-radius:16px; padding:0; max-width:980px; width:96%; box-shadow:0 24px 60px rgba(0,0,0,.28); background:var(--surface); max-height:92vh; overflow:hidden; }
+    dialog::backdrop { background:rgba(17,24,39,.65); }
+    .modal-shell { display:flex; flex-direction:column; max-height:92vh; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; padding:18px 24px; border-bottom:1px solid var(--border); background:#fff; }
+    .modal-head h3 { margin:0; font-size:22px; font-weight:800; }
+    .close-btn { background:#f3f4f6; border:none; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; }
+    .modal-scroll-body { padding:20px 24px 28px; overflow-y:auto; }
 
-    /* Контейнер модального окна */
-    .vi-modal-box {
-      max-width: 880px;
-      margin: 0 auto;
-      background: var(--vi-white);
-      border-radius: 20px;
-      box-shadow: 0 12px 40px rgba(16, 42, 28, 0.08);
-      overflow: hidden;
-      border: 1px solid var(--vi-border);
-    }
+    .cascade-columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; align-items:start; }
+    .cascade-col { display:flex; flex-direction:column; gap:4px; }
+    .cascade-item { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:11px 14px; border:none; border-radius:10px; background:transparent; color:var(--text); font-size:14.5px; font-weight:500; text-align:left; cursor:pointer; font-family:inherit; }
+    .cascade-item:hover { background:#f2f4f3; }
+    .cascade-item.selected { background:#e9ecea; font-weight:600; color:#111827; }
+    .cascade-arrow { color:#6b7280; font-size:16px; line-height:1; flex-shrink:0; }
+    .chosen-path-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:var(--primary-light); border:1px solid var(--primary-soft); padding:12px 16px; border-radius:12px; margin-bottom:20px; }
+    .chosen-path-text { font-size:14.5px; font-weight:700; color:var(--primary-hover); }
 
-    .vi-modal-header {
-      padding: 20px 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--vi-border);
-    }
-    .vi-modal-header h2 { margin: 0; font-size: 22px; font-weight: 700; }
-    .vi-close-btn {
-      width: 36px; height: 36px; border-radius: 50%; border: none;
-      background: #f2f5f3; color: var(--vi-text); font-size: 18px; cursor: pointer;
-    }
-    .vi-close-btn:hover { background: #e4ebe7; }
-
-    .vi-modal-body { padding: 24px 28px; }
-
-    /* Хлебные крошки категории + быстрый переключатель для теста */
-    .vi-cat-bar {
-      background: var(--vi-mint-bg);
-      border: 1px solid var(--vi-mint-border);
-      border-radius: var(--vi-radius);
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .vi-cat-path { font-weight: 600; color: var(--vi-primary); font-size: 15px; }
-    .vi-cat-switcher {
-      display: flex; align-items: center; gap: 8px;
-    }
-    .vi-cat-switcher select {
-      background: var(--vi-white);
-      border: 1px solid var(--vi-mint-border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-weight: 600;
-      font-size: 14px;
-      color: var(--vi-text);
-      cursor: pointer;
-    }
-
-    /* Секции формы */
-    .vi-section {
-      margin-bottom: 26px;
-      padding-bottom: 22px;
-      border-bottom: 1px solid #edf2ef;
-    }
-    .vi-section:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-
-    .vi-section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 16px;
-    }
-    .vi-section-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--vi-primary);
-    }
-    .vi-section-note { font-size: 12px; color: var(--vi-muted); }
-
-    /* Сетки полей */
-    .vi-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .vi-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .vi-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-
-    @media (max-width: 768px) {
-      .vi-grid-4, .vi-grid-3 { grid-template-columns: repeat(2, 1fr); }
-      .vi-grid-2 { grid-template-columns: 1fr; }
-      .vi-modal-body { padding: 18px; }
-    }
-    @media (max-width: 480px) {
-      .vi-grid-4, .vi-grid-3 { grid-template-columns: 1fr; }
-    }
-
-    .vi-field { display: flex; flex-direction: column; }
-    .vi-field label {
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #2b3530;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .vi-field label span.req { color: var(--vi-danger); margin-left: 2px; }
-    .vi-field input,
-    .vi-field select,
-    .vi-field textarea {
-      width: 100%;
-      border: 1px solid var(--vi-border);
-      border-radius: 10px;
-      padding: 10px 13px;
-      font-size: 14px;
-      color: var(--vi-text);
-      background: #fbfdfc;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .vi-field input, .vi-field select { height: 42px; }
-    .vi-field textarea { min-height: 110px; resize: vertical; line-height: 1.45; }
-    .vi-field input:focus,
-    .vi-field select:focus,
-    .vi-field textarea:focus {
-      outline: none;
-      border-color: var(--vi-primary);
-      background: var(--vi-white);
-      box-shadow: 0 0 0 3px rgba(22, 122, 69, 0.1);
-    }
-
-    /* Бейджи и чекбоксы */
-    .vi-badge {
-      background: var(--vi-mint-bg);
-      color: var(--vi-primary);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-    .vi-checks {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 1px dashed var(--vi-border);
-    }
-    .vi-check-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      cursor: pointer;
-      user-select: none;
-    }
-    .vi-check-item input[type="checkbox"] {
-      width: 18px; height: 18px; accent-color: var(--vi-primary); cursor: pointer;
-    }
-
-    /* Загрузка фото */
-    .vi-photos-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-    @media (max-width: 600px) { .vi-photos-grid { grid-template-columns: repeat(2, 1fr); } }
-
-    .vi-photo-slot {
-      position: relative;
-      height: 115px;
-      background: var(--vi-mint-bg);
-      border: 1.5px dashed #a8cbb8;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      overflow: hidden;
-      transition: 0.15s;
-      text-align: center;
-      padding: 8px;
-    }
-    .vi-photo-slot:hover { border-color: var(--vi-primary); background: #e4f2ea; }
-    .vi-photo-slot input[type="file"] { display: none; }
-    .vi-photo-icon { font-size: 22px; color: var(--vi-primary); margin-bottom: 4px; }
-    .vi-photo-label { font-size: 12px; font-weight: 600; color: #36473e; }
-    .vi-photo-preview {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none;
-    }
-    .vi-photo-remove {
-      position: absolute; top: 6px; right: 6px; width: 24px; height: 24px;
-      border-radius: 50%; background: rgba(0,0,0,0.65); color: #fff;
-      border: none; font-size: 13px; cursor: pointer; display: none; z-index: 2;
-    }
-    .vi-photo-slot.has-img .vi-photo-preview,
-    .vi-photo-slot.has-img .vi-photo-remove { display: block; }
-
-    /* Блок цены */
-    .vi-price-wrap { position: relative; }
-    .vi-price-wrap input { padding-right: 36px; font-weight: 700; font-size: 16px; }
-    .vi-price-currency {
-      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-      font-weight: 700; color: var(--vi-muted);
-    }
-
-    /* Кнопка отправки */
-    .vi-footer {
-      padding: 18px 28px;
-      background: #f9fbfa;
-      border-top: 1px solid var(--vi-border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .vi-submit-btn {
-      background: var(--vi-primary);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 13px 28px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .vi-submit-btn:hover { background: var(--vi-primary-hover); }
-
-    /* Окно предпросмотра результата (для проверки) */
-    .vi-result-box {
-      display: none;
-      margin-top: 20px;
-      background: #18221d;
-      color: #b8f2d0;
-      padding: 16px;
-      border-radius: 12px;
-      font-family: monospace;
-      font-size: 13px;
-      white-space: pre-wrap;
-    }
+    .form-section { margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid #eef2ef; }
+    .form-section-title { font-size:16px; font-weight:800; color:var(--primary); margin:0 0 12px; }
+    .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width:600px) { .form-row-2 { grid-template-columns:1fr; } }
+    .form-group { margin-bottom:12px; }
+    .form-group label { display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:5px; }
+    .label-hint { font-weight:400; color:var(--muted); font-size:12px; }
+    .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; font-size:14px; font-family:inherit; }
+    .price-input-wrap { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .price-input-wrap input { max-width:190px; font-weight:700; font-size:16px; }
+    .price-quick-btn { padding:9px 12px; border:1px solid var(--border); background:var(--primary-light); color:var(--primary-hover); border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; }
+    .photo-grid-upload { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+    @media (max-width:520px) { .photo-grid-upload { grid-template-columns:1fr; } }
+    .photo-slot { border:1.5px dashed var(--primary); background:var(--primary-light); border-radius:10px; height:115px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px; cursor:pointer; position:relative; overflow:hidden; }
+    .photo-slot.filled { border-style:solid; background:#f4f6f5; padding:0; }
+    .photo-slot img { width:100%; height:100%; object-fit:cover; }
+    .photo-slot-badge { position:absolute; bottom:4px; left:4px; background:rgba(29,94,58,.9); color:#fff; font-size:10px; padding:2px 6px; border-radius:4px; }
+    .photo-slot-del { position:absolute; top:4px; right:4px; background:rgba(17,24,39,.8); color:#fff; border:none; border-radius:50%; width:22px; height:22px; font-size:11px; cursor:pointer; }
+    .district-list { display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+    .district-option { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--surface); cursor:pointer; font-size:15px; font-weight:600; text-align:left; }
+    .district-option.active { border-color:var(--primary); background:var(--primary-light); }
+    .district-sub { font-size:12px; color:var(--muted); font-weight:400; margin-top:2px; }
+    .hidden-block { display:none !important; }
+    #modal-district, #modal-mod { max-width:440px; }
+    #modal-photo { max-width:820px; padding:12px; text-align:center; }
+    #modal-photo img { max-width:100%; max-height:80vh; border-radius:10px; }
+    footer { background:var(--surface); border-top:1px solid var(--border); padding:20px 0; text-align:center; font-size:13px; color:var(--muted); }
   </style>
 </head>
 <body>
 
-<div class="vi-modal-box">
-  <div class="vi-modal-header">
-    <h2>Авто и техника</h2>
-    <button type="button" class="vi-close-btn" title="Закрыть">✕</button>
-  </div>
+  <header class="vi-header">
+    <div class="container">
+      <div class="vi-top-bar">
+        <a href="https://valoraindex.site" class="brand-link">
+          <span class="brand-title">Валора Индекс</span>
+          <span class="brand-sub">Межрайонный портал объявлений</span>
+        </a>
+        <div class="top-actions">
+          <button type="button" class="btn" id="modBtn" onclick="openModal('modal-mod')">🔐 Модерация</button>
+          <button type="button" class="btn btn-primary" onclick="openAddModal()">+ Разместить объявление</button>
+        </div>
+      </div>
 
-  <form id="vi-auto-form" class="vi-modal-body">
-    <!-- Навигация по подкатегориям -->
-    <div class="vi-cat-bar">
-      <div class="vi-cat-path" id="vi-cat-breadcrumb">Авто и техника › Легковые автомобили › Продам</div>
-      <div class="vi-cat-switcher">
-        <label for="vi-subcat-select" style="font-size:13px; color:var(--vi-muted);">Подкатегория:</label>
-        <select id="vi-subcat-select">
-          <option value="cars" selected>Легковые автомобили</option>
-          <option value="moto">Мотоциклы и мототехника</option>
-          <option value="trucks">Грузовики и спецтехника</option>
-          <option value="parts">Запчасти, шины и диски</option>
-          <option value="electronics">Бытовая техника и электроника</option>
-        </select>
+      <div class="vi-search-row">
+        <div class="vi-search-box">
+          <button type="button" class="vi-cat-btn" id="megaMenuBtn" onclick="toggleMegaMenu()">☰ Все категории</button>
+          <input type="text" id="searchInput" placeholder="Поиск: дрова, мёд, трактор, рыбалка..." oninput="renderAds()">
+          <button type="button" class="vi-find-btn" onclick="renderAds()">Найти</button>
+        </div>
+        <button type="button" class="vi-location-btn" onclick="openModal('modal-district')">
+          <span>📍</span>
+          <span id="currentDistrictLabel">Все районы</span>
+          <span style="font-size:11px;">▼</span>
+        </button>
+      </div>
+
+      <div id="viMegaDropdown" class="vi-mega-dropdown">
+        <div class="mega-left" id="megaLeft"></div>
+        <div class="mega-right" id="megaRight"></div>
       </div>
     </div>
+  </header>
 
-    <!-- ДИНАМИЧЕСКИЙ БЛОК 1: Характеристики под выбранную категорию -->
-    <div class="vi-section" id="vi-dynamic-specs"></div>
+  <main class="container">
+    <section class="vi-cat-grid" id="viCatGrid"></section>
+    <div class="toolbar">
+      <div class="counter-text" id="counterText">Загружаем объявления...</div>
+      <select id="sortSelect" class="sort-select" onchange="renderAds()">
+        <option value="new">Сначала свежие</option>
+        <option value="cheap">Сначала дешевле</option>
+      </select>
+    </div>
+    <section class="ads-grid" id="adsGrid"></section>
+  </main>
 
-    <!-- БЛОК 2: Внешний вид и описание -->
-    <div class="vi-section">
-      <div class="vi-section-head">
-        <span class="vi-section-title">2. Название, фото и описание</span>
-        <span class="vi-section-note" id="vi-title-counter">0 / 80</span>
-      </div>
+  <footer>
+    <div class="container">Валора Индекс — Межрайонный портал объявлений (valoraindex.site) • Абанский, Тасеевский, Дзержинский районы и Канск</div>
+  </footer>
 
-      <div class="vi-field" style="margin-bottom: 16px;">
-        <label>
-          <span>Название объявления <span class="req">*</span></span>
-          <span class="vi-badge" id="vi-autotitle-hint">Заполняется автоматически из марки и года</span>
-        </label>
-        <input type="text" id="vi-ad-title" maxlength="80" placeholder="Например: Toyota RAV4, 2018" required>
-      </div>
+  <dialog id="modal-district">
+    <div class="modal-head"><h3>Город или район</h3><button type="button" class="close-btn" onclick="closeModal('modal-district')">✕</button></div>
+    <div class="modal-scroll-body">
+      <p style="margin:0; font-size:13px; color:var(--muted);">Выберите территорию для показа объявлений</p>
+      <div id="districtModalList" class="district-list"></div>
+    </div>
+  </dialog>
 
-      <!-- Фотографии (количество слотов меняется: 6 для техники, 3 для запчастей/электроники) -->
-      <div style="margin-bottom: 16px;">
-        <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-          <span style="font-size:13px; font-weight:600;" id="vi-photo-title">Фотографии (до 6 шт., сжимаются автоматически)</span>
-          <span style="font-size:12px; color:var(--vi-muted);">Первое фото — главное</span>
+  <dialog id="modal-add">
+    <div class="modal-shell">
+      <div class="modal-head"><h3 id="addModalTitle">Новое объявление</h3><button type="button" class="close-btn" onclick="closeModal('modal-add')">✕</button></div>
+      <div class="modal-scroll-body">
+
+        <div id="cascadeStepBox">
+          <div class="cascade-columns" id="cascadeColumns"></div>
         </div>
-        <div class="vi-photos-grid" id="vi-photos-container"></div>
-      </div>
 
-      <div class="vi-field">
-        <label>
-          <span>Подробное описание <span class="req">*</span></span>
-          <span style="font-weight:400; color:var(--vi-muted);">Минимум 15 символов</span>
-        </label>
-        <textarea id="vi-ad-desc" minlength="15" required
-          placeholder="Опишите техническое состояние, историю обслуживания, комплектацию, что менялось и есть ли недочёты..."></textarea>
+        <form id="fullAdForm" class="hidden-block" onsubmit="submitAd(event)">
+          <div class="chosen-path-bar">
+            <span class="chosen-path-text" id="chosenPathText">Категория</span>
+            <button type="button" class="btn" onclick="resetCascadeToStep1()">Изменить категорию</button>
+          </div>
+
+          <div class="form-section">
+            <h4 class="form-section-title" id="sec2Title">1. Внешний вид и описание</h4>
+            <div class="form-group">
+              <label for="adTitle"><span>Название объявления *</span><span class="label-hint"><span id="titleCounter">0</span>/80</span></label>
+              <input type="text" id="adTitle" maxlength="80" oninput="document.getElementById('titleCounter').textContent=this.value.length" required>
+            </div>
+
+            <div class="form-row-2" id="goodsParamsRow">
+              <div class="form-group" id="goodsCondGroup">
+                <label for="adCondition" id="goodsCondLabel">Состояние / Характеристика</label>
+                <select id="adCondition"></select>
+              </div>
+              <div class="form-group">
+                <label for="adDelivery">Доставка и самовывоз</label>
+                <select id="adDelivery">
+                  <option value="Самовывоз">Самовывоз</option>
+                  <option value="Доставка по району">Есть доставка по району</option>
+                  <option value="Доставка по договорённости">Доставка по договорённости</option>
+                  <option value="Выезд к заказчику">Выезд к заказчику</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row-2 hidden-block" id="jobParamsRow">
+              <div class="form-group">
+                <label for="adJobSchedule">График работы</label>
+                <select id="adJobSchedule">
+                  <option value="Полный день / Постоянно">Полный день / Постоянно</option>
+                  <option value="Вахтовый метод">Вахтовый метод</option>
+                  <option value="Сменный график">Сменный график</option>
+                  <option value="Свободный / Подработка">Свободный / Подработка</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="adJobExperience">Опыт работы</label>
+                <select id="adJobExperience">
+                  <option value="Без опыта">Без опыта / Обучим</option>
+                  <option value="От 1 года">От 1 года</option>
+                  <option value="От 3 лет">От 3 лет</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="hidden-block" id="realtyParamsBlock">
+              <div class="form-row-2" id="realtyRoomsRow">
+                <div class="form-group">
+                  <label for="adRealtyRooms">Количество комнат</label>
+                  <select id="adRealtyRooms">
+                    <option value="">Не указывать</option>
+                    <option value="Студия">Студия</option>
+                    <option value="1-комнатная">1-комнатная</option>
+                    <option value="2-комнатная">2-комнатная</option>
+                    <option value="3-комнатная">3-комнатная</option>
+                    <option value="4+ комнат">4+ комнат</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="adRealtyFloor">Этаж / Этажность</label>
+                  <input type="text" id="adRealtyFloor" placeholder="Например: 2/5 или 1">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="adRealtyArea" id="realtyAreaLabel">Общая площадь (м²)</label>
+                  <input type="text" id="adRealtyArea" placeholder="Например: 54">
+                </div>
+                <div class="form-group">
+                  <label for="adRealtyRepair" id="realtyExtraLabel">Ремонт / Состояние</label>
+                  <select id="adRealtyRepair"></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label><span>Фотографии (до 3 шт., сжимаются автоматически)</span><span class="label-hint" id="photoStatusHint">Первое фото — главное</span></label>
+              <div class="photo-grid-upload" id="photoSlotsGrid">
+                <div class="photo-slot" id="slot-0" onclick="triggerSlotUpload(0)"><span style="font-size:22px;">📷</span><span style="font-size:12px; font-weight:600; color:var(--primary-hover);">Главное фото</span></div>
+                <div class="photo-slot" id="slot-1" onclick="triggerSlotUpload(1)"><span style="font-size:20px;">➕</span><span style="font-size:12px; color:var(--muted);">Доп. фото 2</span></div>
+                <div class="photo-slot" id="slot-2" onclick="triggerSlotUpload(2)"><span style="font-size:20px;">➕</span><span style="font-size:12px; color:var(--muted);">Доп. фото 3</span></div>
+              </div>
+              <input type="file" id="multiPhotoInput" accept="image/*" multiple style="display:none;" onchange="handleMultiPhotoSelect(event)">
+            </div>
+
+            <div class="form-group">
+              <label for="adDesc"><span>Подробное описание *</span><span class="label-hint">Минимум 10 символов</span></label>
+              <textarea id="adDesc" rows="4" minlength="10" placeholder="Опишите все важные детали..." required></textarea>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h4 class="form-section-title" id="sec3Title">2. Цена</h4>
+            <div class="form-group">
+              <label for="adPrice" id="priceLabel">Стоимость в рублях</label>
+              <div class="price-input-wrap">
+                <input type="number" id="adPrice" min="0" value="0" placeholder="0">
+                <button type="button" class="price-quick-btn" onclick="setPricePreset(0,'Договорная')">Договорная</button>
+                <button type="button" class="price-quick-btn" id="freePresetBtn" onclick="setPricePreset(0,'Бесплатно')">Бесплатно / Даром</button>
+              </div>
+              <div class="label-hint" id="priceModeHint" style="margin-top:4px;">Укажите 0, если сумма по договорённости</div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h4 class="form-section-title" id="sec4Title">3. Место сделки</h4>
+            <div class="form-row-2">
+              <div class="form-group"><label for="adDistrict">Район *</label><select id="adDistrict" required></select></div>
+              <div class="form-group"><label for="adPlace">Населённый пункт / ориентир *</label><input type="text" id="adPlace" required></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h4 class="form-section-title">4. Контакты для связи</h4>
+            <div class="form-row-2">
+              <div class="form-group"><label for="adSellerName">Контактное лицо</label><input type="text" id="adSellerName" maxlength="40"></div>
+              <div class="form-group">
+                <label for="adContactMethod">Способ связи</label>
+                <select id="adContactMethod">
+                  <option value="Звонки и сообщения">Звонки и сообщения</option>
+                  <option value="Только звонки">Только звонки</option>
+                  <option value="Telegram / WhatsApp">Telegram / WhatsApp</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label for="adContact">Телефон или логин в Telegram *</label><input type="text" id="adContact" placeholder="+7 (900) 000-00-00 или @логин" required></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:14px; font-size:16px;">Разместить объявление</button>
+        </form>
       </div>
     </div>
+  </dialog>
 
-    <!-- БЛОК 3: Цена, место осмотра и контакты -->
-    <div class="vi-section">
-      <div class="vi-section-head">
-        <span class="vi-section-title">3. Цена и контакты</span>
+  <dialog id="modal-mod">
+    <div class="modal-head"><h3>Режим модератора</h3><button type="button" class="close-btn" onclick="closeModal('modal-mod')">✕</button></div>
+    <div class="modal-scroll-body">
+      <div class="form-group"><label for="modPass">Пароль администратора</label><input type="password" id="modPass" placeholder="Введите пароль"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-primary" style="flex:1; justify-content:center;" onclick="toggleMod(true)">Войти</button>
+        <button type="button" class="btn" onclick="toggleMod(false)">Выйти</button>
       </div>
-
-      <div class="vi-grid-3">
-        <div class="vi-field">
-          <label>Цена <span class="req">*</span></label>
-          <div class="vi-price-wrap">
-            <input type="number" id="vi-ad-price" min="0" placeholder="1 450 000" required>
-            <span class="vi-price-currency">₽</span>
-          </div>
-        </div>
-
-        <div class="vi-field">
-          <label id="vi-location-label">Район / место осмотра <span class="req">*</span></label>
-          <select id="vi-ad-district" required>
-            <option value="">Выберите район...</option>
-            <option value="Центральный">Центральный район</option>
-            <option value="Октябрьский">Октябрьский район</option>
-            <option value="Дзержинский">Дзержинский район</option>
-            <option value="Калининский">Калининский район</option>
-            <option value="Заельцовский">Заельцовский район</option>
-            <option value="Ленинский">Ленинский район</option>
-            <option value="Кировский">Кировский район</option>
-            <option value="Первомайский">Первомайский район</option>
-            <option value="Советский">Советский район (Академгородок)</option>
-          </select>
-        </div>
-
-        <div class="vi-field">
-          <label>Телефон или Telegram <span class="req">*</span></label>
-          <input type="text" id="vi-ad-contact" placeholder="+7 (999) 000-00-00 или @username" required>
-        </div>
-      </div>
-
-      <div id="vi-result-output" class="vi-result-box"></div>
     </div>
+  </dialog>
 
-    <div class="vi-footer">
-      <span style="font-size:12px; color:var(--vi-muted);">Объявление пройдёт быструю проверку и появится в ленте</span>
-      <button type="submit" class="vi-submit-btn">Опубликовать объявление</button>
-    </div>
-  </form>
-</div>
-
-<script>
-(function () {
-  const subcatSelect = document.getElementById('vi-subcat-select');
-  const breadcrumb = document.getElementById('vi-cat-breadcrumb');
-  const dynamicSpecs = document.getElementById('vi-dynamic-specs');
-  const titleInput = document.getElementById('vi-ad-title');
-  const titleCounter = document.getElementById('vi-title-counter');
-  const autoTitleHint = document.getElementById('vi-autotitle-hint');
-  const photoTitle = document.getElementById('vi-photo-title');
-  const photosContainer = document.getElementById('vi-photos-container');
-  const locationLabel = document.getElementById('vi-location-label');
-  const form = document.getElementById('vi-auto-form');
-  const resultOutput = document.getElementById('vi-result-output');
-
-  let uploadedImages = [];
-
-  // Шаблоны характеристик для каждой подкатегории
-  const templates = {
-    cars: {
-      crumb: 'Авто и техника › Легковые автомобили › Продам',
-      photoCount: 6,
-      photoLabels: ['Главное фото (спереди)', 'Вид сзади', 'Салон спереди', 'Приборная панель', 'Двигатель / колёса', 'Доп. фото'],
-      autoTitle: true,
-      locText: 'Район / место осмотра',
-      html: `
-        <div class="vi-section-head">
-          <span class="vi-section-title">1. Параметры автомобиля</span>
-          <span class="vi-section-note">Как на автопорталах — помогает покупателям в поиске</span>
-        </div>
-        <div class="vi-grid-4">
-          <div class="vi-field">
-            <label>Марка <span class="req">*</span></label>
-            <input type="text" name="brand" id="vi-brand" placeholder="Toyota" required>
-          </div>
-          <div class="vi-field">
-            <label>Модель <span class="req">*</span></label>
-            <input type="text" name="model" id="vi-model" placeholder="RAV4" required>
-          </div>
-          <div class="vi-field">
-            <label>Год выпуска <span class="req">*</span></label>
-            <input type="number" name="year" id="vi-year" min="1950" max="2026" placeholder="2018" required>
-          </div>
-          <div class="vi-field">
-            <label>Пробег, км <span class="req">*</span></label>
-            <input type="number" name="mileage" min="0" placeholder="95000" required>
-          </div>
-
-          <div class="vi-field">
-            <label>Двигатель <span class="req">*</span></label>
-            <select name="engine">
-              <option value="Бензин">Бензин</option>
-              <option value="Дизель">Дизель</option>
-              <option value="Гибрид">Гибрид</option>
-              <option value="Электро">Электро</option>
-              <option value="ГБО">Газ / Бензин</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Коробка передач <span class="req">*</span></label>
-            <select name="transmission">
-              <option value="Автомат">Автомат (АКПП)</option>
-              <option value="Вариатор">Вариатор (CVT)</option>
-              <option value="Робот">Робот</option>
-              <option value="Механика">Механика (МКПП)</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Привод</label>
-            <select name="drive">
-              <option value="Передний">Передний</option>
-              <option value="Задний">Задний</option>
-              <option value="Полный 4WD">Полный (4WD)</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Руль</label>
-            <select name="wheel">
-              <option value="Левый">Левый</option>
-              <option value="Правый">Правый</option>
-            </select>
-          </div>
-
-          <div class="vi-field">
-            <label>Объём, л</label>
-            <input type="text" name="volume" placeholder="2.0">
-          </div>
-          <div class="vi-field">
-            <label>Мощность, л.с.</label>
-            <input type="number" name="hp" placeholder="146">
-          </div>
-          <div class="vi-field">
-            <label>ПТС</label>
-            <select name="pts">
-              <option value="Оригинал">Оригинал</option>
-              <option value="Электронный">Электронный (ЭПТС)</option>
-              <option value="Дубликат">Дубликат</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Владельцев по ПТС</label>
-            <select name="owners">
-              <option value="1">1 владелец</option>
-              <option value="2">2 владельца</option>
-              <option value="3">3 владельца</option>
-              <option value="4+">4 и более</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="vi-grid-2" style="margin-top:14px;">
-          <div class="vi-field">
-            <label>
-              <span>VIN или номер кузова</span>
-              <span class="vi-badge">Повышает доверие</span>
-            </label>
-            <input type="text" name="vin" maxlength="17" placeholder="JTMZD33V005012345" style="text-transform:uppercase;">
-          </div>
-          <div class="vi-field">
-            <label>Кузов и цвет</label>
-            <input type="text" name="body_color" placeholder="Кроссовер, белый перламутр">
-          </div>
-        </div>
-
-        <div class="vi-checks">
-          <label class="vi-check-item"><input type="checkbox" name="not_beaten" checked><span>Не битый</span></label>
-          <label class="vi-check-item"><input type="checkbox" name="bargain" checked><span>Торг у капота</span></label>
-          <label class="vi-check-item"><input type="checkbox" name="exchange"><span>Возможен обмен</span></label>
-          <label class="vi-check-item"><input type="checkbox" name="no_rf_mileage"><span>Без пробега по РФ</span></label>
-        </div>
-      `
-    },
-
-    moto: {
-      crumb: 'Авто и техника › Мотоциклы и мототехника › Продам',
-      photoCount: 6,
-      photoLabels: ['Главное фото', 'Вид сбоку', 'Приборная панель', 'Двигатель', 'Колёса / подвеска', 'Доп. фото'],
-      autoTitle: true,
-      locText: 'Район / место осмотра',
-      html: `
-        <div class="vi-section-head">
-          <span class="vi-section-title">1. Параметры мототехники</span>
-        </div>
-        <div class="vi-grid-4">
-          <div class="vi-field">
-            <label>Тип техники <span class="req">*</span></label>
-            <select name="moto_type">
-              <option value="Мотоцикл дорожный">Мотоцикл дорожный</option>
-              <option value="Эндуро / Кросс">Эндуро / Кросс</option>
-              <option value="Скутер / Мопед">Скутер / Мопед</option>
-              <option value="Квадроцикл">Квадроцикл</option>
-              <option value="Снегоход">Снегоход</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Марка <span class="req">*</span></label>
-            <input type="text" name="brand" id="vi-brand" placeholder="Honda / Kayo" required>
-          </div>
-          <div class="vi-field">
-            <label>Модель <span class="req">*</span></label>
-            <input type="text" name="model" id="vi-model" placeholder="CB400 / K1" required>
-          </div>
-          <div class="vi-field">
-            <label>Год выпуска <span class="req">*</span></label>
-            <input type="number" name="year" id="vi-year" min="1960" max="2026" placeholder="2021" required>
-          </div>
-
-          <div class="vi-field">
-            <label>Объём, см³ <span class="req">*</span></label>
-            <input type="number" name="cc" placeholder="250" required>
-          </div>
-          <div class="vi-field">
-            <label>Пробег / моточасы</label>
-            <input type="text" name="mileage" placeholder="4 500 км или 80 м/ч">
-          </div>
-          <div class="vi-field">
-            <label>Двигатель</label>
-            <select name="stroke">
-              <option value="4-тактный">4-тактный</option>
-              <option value="2-тактный">2-тактный</option>
-              <option value="Электро">Электро</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Документы</label>
-            <select name="docs">
-              <option value="С ПТС / ПСМ">Есть ПТС / ПСМ</option>
-              <option value="Спортинвентарь">Спортинвентарь (без ПТС)</option>
-              <option value="На запчасти">Без документов</option>
-            </select>
-          </div>
-        </div>
-      `
-    },
-
-    trucks: {
-      crumb: 'Авто и техника › Грузовики и спецтехника › Продам',
-      photoCount: 6,
-      photoLabels: ['Главное фото', 'Стрела / кузов', 'Кабина', 'Двигатель / гидравлика', 'Шасси / гусеницы', 'Документы / шильдик'],
-      autoTitle: true,
-      locText: 'Район / стоянка техники',
-      html: `
-        <div class="vi-section-head">
-          <span class="vi-section-title">1. Параметры грузовика или спецтехники</span>
-        </div>
-        <div class="vi-grid-4">
-          <div class="vi-field">
-            <label>Тип техники <span class="req">*</span></label>
-            <select name="truck_type">
-              <option value="Грузовик / Бортовой">Грузовик / Бортовой</option>
-              <option value="Самосвал">Самосвал</option>
-              <option value="Экскаватор / Погрузчик">Экскаватор / Погрузчик</option>
-              <option value="Кран / Манипулятор">Кран / Манипулятор</option>
-              <option value="Трактор / Коммунальная">Трактор / Коммунальная</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Марка <span class="req">*</span></label>
-            <input type="text" name="brand" id="vi-brand" placeholder="КАМАЗ / Komatsu" required>
-          </div>
-          <div class="vi-field">
-            <label>Модель <span class="req">*</span></label>
-            <input type="text" name="model" id="vi-model" placeholder="65115 / PC200" required>
-          </div>
-          <div class="vi-field">
-            <label>Год выпуска <span class="req">*</span></label>
-            <input type="number" name="year" id="vi-year" min="1970" max="2026" placeholder="2019" required>
-          </div>
-
-          <div class="vi-field">
-            <label>Наработка (м/ч или км)</label>
-            <input type="text" name="hours" placeholder="6 200 м/ч">
-          </div>
-          <div class="vi-field">
-            <label>Грузоподъёмность / масса</label>
-            <input type="text" name="capacity" placeholder="15 т">
-          </div>
-          <div class="vi-field">
-            <label>Топливо</label>
-            <select name="fuel">
-              <option value="Дизель">Дизель</option>
-              <option value="Бензин">Бензин</option>
-              <option value="Газ">Газ</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Форма оплаты</label>
-            <select name="vat">
-              <option value="Наличные / перевод">Наличные / без НДС</option>
-              <option value="С НДС">Безнал с НДС</option>
-              <option value="Лизинг">Возможен лизинг</option>
-            </select>
-          </div>
-        </div>
-      `
-    },
-
-    parts: {
-      crumb: 'Авто и техника › Запчасти, шины и диски › Продам',
-      photoCount: 3,
-      photoLabels: ['Главное фото', 'Маркировка / артикул', 'Доп. ракурс'],
-      autoTitle: false,
-      locText: 'Район самовывоза',
-      html: `
-        <div class="vi-section-head">
-          <span class="vi-section-title">1. Характеристики запчасти или колёс</span>
-        </div>
-        <div class="vi-grid-4">
-          <div class="vi-field">
-            <label>Тип товара <span class="req">*</span></label>
-            <select name="part_type">
-              <option value="Автозапчасти">Автозапчасти</option>
-              <option value="Шины">Шины</option>
-              <option value="Диски / Колёса в сборе">Диски / Колёса в сборе</option>
-              <option value="Аккумуляторы и масла">Аккумуляторы и масла</option>
-              <option value="Автозвук и аксессуары">Автозвук и аксессуары</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Состояние <span class="req">*</span></label>
-            <select name="condition">
-              <option value="Б/у (контрактная)">Б/у (контрактная)</option>
-              <option value="Б/у (с пробегом по РФ)">Б/у (с пробегом по РФ)</option>
-              <option value="Новое">Новое</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Производитель</label>
-            <select name="origin">
-              <option value="Оригинал">Оригинал</option>
-              <option value="Аналог">Аналог</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Артикул / Размер</label>
-            <input type="text" name="oem" placeholder="OEM или 215/60 R16">
-          </div>
-        </div>
-        <div class="vi-grid-2" style="margin-top:14px;">
-          <div class="vi-field">
-            <label>Для каких авто подходит</label>
-            <input type="text" name="compatibility" placeholder="Например: Toyota Camry XV50, RAV4">
-          </div>
-          <div class="vi-field">
-            <label>Доставка</label>
-            <select name="delivery">
-              <option value="Самовывоз">Только самовывоз</option>
-              <option value="Доставка по городу и ТК">Отправлю по городу / ТК</option>
-            </select>
-          </div>
-        </div>
-      `
-    },
-
-    electronics: {
-      crumb: 'Авто и техника › Бытовая техника и электроника › Продам',
-      photoCount: 3,
-      photoLabels: ['Главное фото', 'Экран / корпус крупно', 'Комплект / коробка'],
-      autoTitle: false,
-      locText: 'Район самовывоза',
-      html: `
-        <div class="vi-section-head">
-          <span class="vi-section-title">1. Состояние и комплектация техники</span>
-        </div>
-        <div class="vi-grid-3">
-          <div class="vi-field">
-            <label>Состояние <span class="req">*</span></label>
-            <select name="condition">
-              <option value="Б/у, отличное">Б/у, отличное (без дефектов)</option>
-              <option value="Новое в упаковке">Новое, в упаковке</option>
-              <option value="Б/у, есть следы эксплуатации">Б/у, есть следы эксплуатации</option>
-              <option value="Требует ремонта / на запчасти">Требует ремонта / на запчасти</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Гарантия и чек</label>
-            <select name="warranty">
-              <option value="Нет">Нет</option>
-              <option value="На гарантии магазина">На гарантии магазина (есть чек)</option>
-              <option value="Дам время на проверку">Дам 2–3 дня на проверку</option>
-            </select>
-          </div>
-          <div class="vi-field">
-            <label>Доставка</label>
-            <select name="delivery">
-              <option value="Самовывоз">Самовывоз с проверкой</option>
-              <option value="Возможна доставка">Могу привезти по району</option>
-            </select>
-          </div>
-        </div>
-      `
+  <dialog id="modal-photo" onclick="closeModal('modal-photo')">
+    <img id="fullPhotoImg" src="" alt="Фото объявления">
+  </dialog>
+  <script>
+    var API_URL = "https://" + "valora-ads-api.ramodom-realestate.workers.dev";
+    var DISTRICTS_DATA = [
+      { name: "Все районы", sub: "Абанский, Тасеевский, Дзержинский, Канск" },
+      { name: "Абанский район", sub: "п. Абан, Самойловка, Долгий Мост и др." },
+      { name: "Тасеевский район", sub: "с. Тасеево, Фаначет, р. Усолка и др." },
+      { name: "Дзержинский район", sub: "с. Дзержинское, Денисово, Орловка и др." },
+      { name: "Канск и окрестности", sub: "г. Канск, Филимоново, Чечеул и др." }
+    ];
+    var CATEGORY_TREE = [
+      { name: "Дрова и уголь", icon: "🪵", groups: [{ title: "Твёрдое топливо", items: ["Дрова берёзовые", "Дрова сосновые и лиственница", "Уголь, горбыль и опилки"] }], services: ["Подать объявление о доставке", "Показать предложения в Абане", "Показать предложения в Тасеево"] },
+      { name: "ЛПХ и продукты", icon: "🌾", groups: [{ title: "Молоко и мясо", items: ["Домашнее молоко, сметана, творог", "Мясо, птица, домашние яйца", "Мёд и продукты пчеловодства"] }, { title: "Огород, зерно и дикоросы", items: ["Картофель, овощи, корнеплоды", "Зерно, фураж, комбикорм", "Ягоды, грибы, орех, саженцы"] }], services: ["Разместить продукцию ЛПХ", "Свежие предложения за сегодня"] },
+      { name: "Услуги", icon: "🚜", groups: [{ title: "Техника и участок", items: ["Вспашка огородов и покос", "Уборка и вывоз снега", "Распиловка и колка дров"] }, { title: "Стройка и быт", items: ["Ремонт печей и электрики", "Строительство бань и заборов", "Бурение скважин и септики"] }], services: ["Предложить услуги техники", "Найти мастера в районе"] },
+      { name: "Недвижимость", icon: "🏡", groups: [{ title: "Купить жильё", items: ["Дома, дачи и коттеджи", "Квартиры в райцентрах", "Земельные участки и паи"] }, { title: "Снять и коммерция", items: ["Снять дом или квартиру", "Посуточно для гостей и командировок", "Гаражи, склады и базы"] }], services: ["Разместить объект", "Смотреть объекты в Канске"] },
+      { name: "Авто и техника", icon: "⚙️", groups: [{ title: "Транспорт", items: ["Легковые автомобили", "УАЗ, Нива и внедорожники", "Мототехника, снегоходы, лодки"] }, { title: "Спецтехника и запчасти", items: ["Тракторы и сельхозтехника", "Грузовики и прицепы", "Шины, диски и запчасти"] }], services: ["Продать технику", "Показать недорогие варианты"] },
+      { name: "Путешествия и рыбалка", icon: "🎣", groups: [{ title: "Рыбалка и тайга", items: ["Заброска на Усолку и Бирюсу", "Аренда лодок и моторов", "Снасти и снаряжение"] }, { title: "Отдых на природе", items: ["Аренда бань и гостевых домов", "Базы отдыха и заимки", "Туры выходного дня"] }], services: ["Добавить базу или маршрут", "Все предложения по реке Усолка"] },
+      { name: "Попутчики и доставка", icon: "🚗", groups: [{ title: "Поездки между районами", items: ["Абан — Канск — Красноярск", "Тасеево — Канск — Красноярск", "Дзержинское — Канск"] }, { title: "Грузоперевозки", items: ["Доставка грузов и мебели", "Эвакуатор и буксировка", "Передача посылок"] }], services: ["Найти попутчика", "Разместить рейс"] },
+      { name: "Работа", icon: "💼", groups: [{ title: "Вакансии", items: ["Водители и трактористы", "Лесозаготовка и пилорамы", "Торговля, сфера услуг, вахта"] }, { title: "Подработка", items: ["Разовая помощь по хозяйству", "Резюме соискателей"] }], services: ["Разместить вакансию", "Свежие вакансии районов"] },
+      { name: "Разное", icon: "📌", groups: [{ title: "Для дома и семьи", items: ["Мебель и бытовая техника", "Одежда и детские товары", "Стройматериалы и пиломатериал"] }, { title: "Сообщество", items: ["Отдам даром", "Бюро находок и потеряшки"] }], services: ["Подать объявление бесплатно"] }
+    ];
+    var D_STD = [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }];
+    var D_RENT = [{ label: "Продам", deal: "Продам" }, { label: "Сдам", deal: "Сдам" }, { label: "Куплю", deal: "Куплю" }, { label: "Сниму", deal: "Сниму" }];
+    var POST_CASCADE_TREE = [
+      { label: "Недвижимость", category: "Недвижимость", children: [
+        { label: "Квартиры", children: [{ label: "Продам", deal: "Продам", children: [{ label: "Вторичка" }, { label: "Новостройка" }] }, { label: "Сдам", deal: "Сдам", children: [{ label: "На длительный срок" }, { label: "Посуточно" }] }, { label: "Куплю", deal: "Куплю" }, { label: "Сниму", deal: "Сниму" }] },
+        { label: "Дома, дачи, коттеджи", children: [{ label: "Продам", deal: "Продам" }, { label: "Сдам", deal: "Сдам", children: [{ label: "На длительный срок" }, { label: "Посуточно" }] }, { label: "Куплю", deal: "Куплю" }, { label: "Сниму", deal: "Сниму" }] },
+        { label: "Земельные участки", children: D_STD },
+        { label: "Гаражи и машиноместа", children: D_RENT },
+        { label: "Коммерческая недвижимость", children: D_RENT }
+      ]},
+      { label: "Дрова и уголь", category: "Дрова и уголь", children: [{ label: "Дрова берёзовые", children: D_STD }, { label: "Дрова сосновые и лиственница", children: D_STD }, { label: "Уголь, горбыль и опилки", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] }] },
+      { label: "ЛПХ и продукты", category: "ЛПХ и продукты", children: [{ label: "Домашнее молоко, сметана, творог", deal: "Продам" }, { label: "Мясо, птица, домашние яйца", deal: "Продам" }, { label: "Мёд и продукты пчеловодства", deal: "Продам" }, { label: "Картофель, овощи, корнеплоды", children: D_STD }, { label: "Зерно, фураж, комбикорм", children: D_STD }, { label: "Ягоды, грибы, орех, саженцы", deal: "Продам" }] },
+      { label: "Услуги", category: "Услуги", deal: "Услуги", children: [{ label: "Вспашка огородов" }, { label: "Покос травы" }, { label: "Уборка и вывоз снега" }, { label: "Распиловка и колка дров" }, { label: "Печник" }, { label: "Электрик" }, { label: "Ремонт домов" }, { label: "Строительство заборов" }, { label: "Бурение скважин" }, { label: "Копка септиков" }] },
+      { label: "Авто и техника", category: "Авто и техника", children: [{ label: "Легковые автомобили", children: D_STD }, { label: "УАЗ, Нива и внедорожники", children: D_STD }, { label: "Мототехника, снегоходы, лодки", children: D_STD }, { label: "Тракторы и сельхозтехника", children: D_STD }, { label: "Грузовики, прицепы и запчасти", children: D_STD }] },
+      { label: "Работа", category: "Работа", deal: "Работа", children: [{ label: "Вакансия (ищу сотрудника)", children: [{ label: "Водители и трактористы" }, { label: "Лесозаготовка и пилорамы" }, { label: "Торговля, услуги, производство" }] }, { label: "Резюме (ищу работу)" }, { label: "Разовая подработка" }] },
+      { label: "Путешествия и рыбалка", category: "Путешествия и рыбалка", children: [{ label: "Заброска на Усолку и Бирюсу", deal: "Услуги" }, { label: "Аренда бань и гостевых домов", deal: "Услуги" }, { label: "Аренда лодок и моторов", deal: "Услуги" }, { label: "Снасти и снаряжение", deal: "Продам" }] },
+      { label: "Попутчики и доставка", category: "Попутчики и доставка", deal: "Услуги", children: [{ label: "Абан — Канск — Красноярск" }, { label: "Тасеево — Канск — Красноярск" }, { label: "Дзержинское — Канск" }, { label: "Грузоперевозки и доставка по району" }] },
+      { label: "Разное", category: "Разное", children: [{ label: "Мебель и бытовая техника", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] }, { label: "Стройматериалы и пиломатериал", children: D_STD }, { label: "Одежда и детские товары", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] }, { label: "Бюро находок и потеряшки", deal: "Отдам даром" }] }
+    ];
+    var DEMO_ADS = [
+      { id: "demo-1", category: "Дрова и уголь", district: "Абанский район", place: "п. Абан", title: "Дрова берёзовые колотые с доставкой", price: 2500, desc: "Сухая берёза, честный объём, привезём в день заказа по району.", contact: "+7 (902) 000-11-22", icon: "🪵", image_url: "", dealType: "Продам", tags: ["Дрова берёзовые", "Доставка по району"], created: 1735500000 },
+      { id: "demo-2", category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка", title: "Заброска на рыбалку и аренда бани", price: 0, desc: "Доставка до таёжных стоянок на УАЗе, ночлег и баня на берегу.", contact: "@taiga_usolka", icon: "🎣", image_url: "", dealType: "Услуги", tags: ["Заброска на Усолку и Бирюсу"], created: 1735510000 },
+      { id: "demo-3", category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское", title: "Домашнее молоко, сметана и творог", price: 350, desc: "Свежая утренняя молочная продукция со своего подворья.", contact: "+7 (913) 000-33-44", icon: "🌾", image_url: "", dealType: "Продам", tags: ["Свежее / Своего хозяйства"], created: 1735520000 }
+    ];
+    var selectedDistrict = "Все районы", selectedCategory = "Все рубрики", selectedSubQuery = "", hoveredMegaCat = CATEGORY_TREE[0].name;
+    var isModerator = false, modPassword = "", cascadePath = [], finalPostCategory = "Дрова и уголь", finalPostDeal = "Продам", finalPostTags = [];
+    var photoSlots = ["", "", ""], activeSlotIndex = 0, ads = [];
+    function esc(s) { return String(s || "").replace(/[&<>"]/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function escA(s) { return String(s || "").replace(/['"\\]/g, ""); }
+    function fmtContact(raw) {
+      var s = esc(raw).replace(/(\+7|8|7|9)[\s\-\(]*\d{2,3}[\s\-\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}/g, function(m) {
+        var d = m.replace(/\D/g, "");
+        if (d.length === 11 && (d[0] === "8" || d[0] === "9")) d = "7" + d.slice(1);
+        else if (d.length === 10 && d[0] === "9") d = "7" + d;
+        return '<a href="tel:+' + d + '">' + m + '</a>';
+      });
+      return s.replace(/@([a-zA-Z0-9_]{4,})/g, function(m, u) { return '<a href="https://' + 't.me/' + u + '" target="_blank" rel="noopener">' + m + '</a>'; });
     }
-  };
-
-  // Отрисовка выбранного шаблона
-  function renderCategory(key) {
-    const cfg = templates[key];
-    breadcrumb.textContent = cfg.crumb;
-    dynamicSpecs.innerHTML = cfg.html;
-    locationLabel.innerHTML = `${cfg.locText} <span class="req">*</span>`;
-    autoTitleHint.style.display = cfg.autoTitle ? 'inline-block' : 'none';
-
-    renderPhotoSlots(cfg.photoCount, cfg.photoLabels);
-    bindAutoTitle();
-  }
-
-  // Автозаполнение заголовка из Марки + Модели + Года
-  function bindAutoTitle() {
-    const brand = document.getElementById('vi-brand');
-    const model = document.getElementById('vi-model');
-    const year = document.getElementById('vi-year');
-    if (!brand || !model || !year) return;
-
-    const updateTitle = () => {
-      const parts = [brand.value.trim(), model.value.trim()].filter(Boolean).join(' ');
-      const y = year.value.trim();
-      if (parts) {
-        titleInput.value = y ? `${parts}, ${y}` : parts;
-        titleCounter.textContent = `${titleInput.value.length} / 80`;
+    function catIcon(name) {
+      if (name === "Все рубрики") return "🗂";
+      var f = CATEGORY_TREE.find(function(c) { return c.name === name; });
+      return f ? f.icon : "📌";
+    }
+    function openAddModal(pre) {
+      cascadePath = [];
+      if (pre && pre !== "Все рубрики") {
+        var i = POST_CASCADE_TREE.findIndex(function(n) { return n.category === pre; });
+        if (i !== -1) cascadePath = [i];
       }
-    };
-
-    [brand, model, year].forEach(el => el.addEventListener('input', updateTitle));
-  }
-
-  // Генерация слотов фото со сжатием
-  function renderPhotoSlots(count, labels) {
-    uploadedImages = new Array(count).fill(null);
-    photoTitle.textContent = `Фотографии (до ${count} шт., сжимаются автоматически)`;
-    photosContainer.innerHTML = '';
-
-    for (let i = 0; i < count; i++) {
-      const slot = document.createElement('label');
-      slot.className = 'vi-photo-slot';
-      slot.innerHTML = `
-        <input type="file" accept="image/*">
-        <span class="vi-photo-icon">${i === 0 ? '📷' : '+'}</span>
-        <span class="vi-photo-label">${labels[i] || 'Доп. фото'}</span>
-        <img class="vi-photo-preview" alt="Фото">
-        <button type="button" class="vi-photo-remove" title="Удалить">✕</button>
-      `;
-
-      const fileInput = slot.querySelector('input');
-      const preview = slot.querySelector('.vi-photo-preview');
-      const removeBtn = slot.querySelector('.vi-photo-remove');
-
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        compressImage(file, 1000, 0.78).then((base64) => {
-          uploadedImages[i] = base64;
-          preview.src = base64;
-          slot.classList.add('has-img');
-        });
-      });
-
-      removeBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        uploadedImages[i] = null;
-        fileInput.value = '';
-        preview.src = '';
-        slot.classList.remove('has-img');
-      });
-
-      photosContainer.appendChild(slot);
+      if (selectedDistrict !== "Все районы") document.getElementById("adDistrict").value = selectedDistrict;
+      resetCascadeToStep1(); renderCascadeColumns(); openModal("modal-add");
     }
-  }
-
-  // Сжатие фото через canvas для быстрой отправки в D1 / API
-  function compressImage(file, maxWidth, quality) {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const scale = Math.min(1, maxWidth / img.width);
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve(canvas.toDataURL('image/jpeg', quality));
+    function resetCascadeToStep1() {
+      document.getElementById("cascadeStepBox").classList.remove("hidden-block");
+      document.getElementById("fullAdForm").classList.add("hidden-block");
+      document.getElementById("addModalTitle").textContent = "Новое объявление";
+    }
+    function renderCascadeColumns() {
+      var box = document.getElementById("cascadeColumns"); box.innerHTML = "";
+      var items = POST_CASCADE_TREE;
+      for (var lvl = 0; lvl <= cascadePath.length; lvl++) {
+        if (!items || !items.length) break;
+        var col = document.createElement("div"); col.className = "cascade-col";
+        (function(l, arr) {
+          arr.forEach(function(node, idx) {
+            var btn = document.createElement("button"); btn.type = "button";
+            btn.className = "cascade-item" + (cascadePath[l] === idx ? " selected" : "");
+            btn.innerHTML = '<span>' + esc(node.label) + '</span><span class="cascade-arrow">›</span>';
+            btn.onclick = function() {
+              cascadePath = cascadePath.slice(0, l); cascadePath[l] = idx;
+              renderCascadeColumns();
+              if (!node.children || !node.children.length) finishCascadeSelection();
+            };
+            col.appendChild(btn);
+          });
+        })(lvl, items);
+        box.appendChild(col);
+        items = (cascadePath[lvl] !== undefined && items[cascadePath[lvl]]) ? items[cascadePath[lvl]].children : null;
+      }
+    }
+    function finishCascadeSelection() {
+      var list = POST_CASCADE_TREE, labels = [], cat = "Разное", deal = "Продам";
+      for (var i = 0; i < cascadePath.length; i++) {
+        var n = list[cascadePath[i]]; if (!n) break;
+        labels.push(n.label); if (n.category) cat = n.category; if (n.deal) deal = n.deal; list = n.children || [];
+      }
+      finalPostCategory = cat; finalPostDeal = deal;
+      finalPostTags = labels.slice(1).filter(function(l) { return l !== deal; });
+      document.getElementById("chosenPathText").textContent = labels.join(" › ");
+      document.getElementById("addModalTitle").textContent = labels[0] || "Новое объявление";
+      document.getElementById("cascadeStepBox").classList.add("hidden-block");
+      document.getElementById("fullAdForm").classList.remove("hidden-block");
+      var isJob = (deal === "Работа" || cat === "Работа"), isRealty = (cat === "Недвижимость"), isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
+      var showGoods = !(isJob || isSrv || isRealty);
+      document.getElementById("goodsParamsRow").classList.toggle("hidden-block", !showGoods);
+      document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
+      document.getElementById("realtyParamsBlock").classList.toggle("hidden-block", !isRealty);
+       if (showGoods) {
+     var cGrp = document.getElementById("goodsCondGroup"), cLbl = document.getElementById("goodsCondLabel"), cSel = document.getElementById("adCondition");
+     cSel.innerHTML = "";
+     if (cat === "Дрова и уголь" || cat === "ЛПХ и продукты") {
+       cGrp.classList.add("hidden-block");
+     } else {
+       cGrp.classList.remove("hidden-block"); cLbl.textContent = "Состояние / Характеристика";
+       ["Не указывать", "Новое", "Б/у в отличном состоянии", "Б/у рабочее"].forEach(function(o) { cSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
+     }
+   }
+      if (isRealty) {
+        var sub = labels[1] || "", isLand = (sub === "Земельные участки"), isGC = (sub === "Гаражи и машиноместа" || sub === "Коммерческая недвижимость");
+        document.getElementById("realtyRoomsRow").classList.toggle("hidden-block", isLand || isGC);
+        document.getElementById("realtyAreaLabel").textContent = isLand ? "Площадь участка (соток)" : "Общая площадь (м²)";
+        document.getElementById("adRealtyArea").placeholder = isLand ? "Например: 10" : "Например: 54";
+        var eLbl = document.getElementById("realtyExtraLabel"), eSel = document.getElementById("adRealtyRepair"), opts = ["Не указывать"];
+        eSel.innerHTML = "";
+        if (isLand) { eLbl.textContent = "Категория земель"; opts = opts.concat(["ИЖС (под строительство дома)", "ЛПХ (личное подсобное хозяйство)", "СНТ / ДНП (дача, садоводство)", "Земли сельхозназначения / Пай"]); }
+        else if (sub === "Гаражи и машиноместа") { eLbl.textContent = "Тип гаража"; opts = opts.concat(["Капитальный (кирпич / блок)", "Металлический", "Деревянный", "Машиноместо / Навес"]); }
+        else if (sub === "Коммерческая недвижимость") { eLbl.textContent = "Назначение помещения"; opts = opts.concat(["Свободного назначения", "Торговое помещение", "Склад / Производство / База", "Офис"]); }
+        else { eLbl.textContent = "Ремонт / Состояние"; opts = opts.concat(["Косметический ремонт", "Евроремонт", "Требует ремонта", "Без отделки"]); }
+        opts.forEach(function(o) { eSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
+      }
+      document.getElementById("freePresetBtn").classList.toggle("hidden-block", isJob || isRealty);
+      document.getElementById("sec2Title").textContent = isJob ? "1. Условия работы и описание" : (isRealty ? "1. Параметры объекта и описание" : "1. Внешний вид и описание");
+      document.getElementById("sec3Title").textContent = isJob ? "2. Зарплата" : "2. Цена";
+      document.getElementById("priceLabel").textContent = isJob ? "Зарплата в рублях" : "Стоимость в рублях";
+      document.getElementById("sec4Title").textContent = isJob ? "3. Место работы" : (isRealty ? "3. Адрес объекта" : "3. Место сделки");
+      if (deal === "Отдам даром") setPricePreset(0, "Бесплатно");
+    }
+    function setPricePreset(v, lbl) { document.getElementById("adPrice").value = v; document.getElementById("priceModeHint").textContent = "Выбрано: " + lbl; }
+    function triggerSlotUpload(i) { activeSlotIndex = i; document.getElementById("multiPhotoInput").click(); }
+    function compressImageFile(file, maxS, q) {
+      return new Promise(function(res, rej) {
+        var r = new FileReader(); r.onerror = rej;
+        r.onload = function(e) {
+          var img = new Image(); img.onerror = rej;
+          img.onload = function() {
+            var w = img.width, h = img.height;
+            if (w > maxS || h > maxS) { if (w > h) { h = Math.round(h * maxS / w); w = maxS; } else { w = Math.round(w * maxS / h); h = maxS; } }
+            var c = document.createElement("canvas"); c.width = w; c.height = h;
+            var ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+            res(c.toDataURL("image/jpeg", q));
+          };
+          img.src = e.target.result;
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  // Счётчик символов в заголовке
-  titleInput.addEventListener('input', () => {
-    titleCounter.textContent = `${titleInput.value.length} / 80`;
-  });
-
-  // Смена подкатегории
-  subcatSelect.addEventListener('change', (e) => {
-    renderCategory(e.target.value);
-  });
-
-  // Сбор данных формы при отправке
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-
-    const specs = {};
-    dynamicSpecs.querySelectorAll('input, select').forEach((el) => {
-      if (!el.name) return;
-      if (el.type === 'checkbox') {
-        specs[el.name] = el.checked;
-      } else if (el.value.trim() !== '') {
-        specs[el.name] = el.value.trim();
+        r.readAsDataURL(file);
+      });
+    }
+    async function handleMultiPhotoSelect(e) {
+      var files = Array.from(e.target.files || []); if (!files.length) return;
+      var hint = document.getElementById("photoStatusHint"); hint.textContent = "Сжимаем фото...";
+      var cur = activeSlotIndex;
+      for (var i = 0; i < files.length && cur <= 2; i++) {
+        try {
+          var cmp = await compressImageFile(files[i], 800, 0.72);
+          if (Math.round(cmp.length * 3 / 4 / 1024) > 350) cmp = await compressImageFile(files[i], 640, 0.62);
+          photoSlots[cur++] = cmp;
+        } catch (err) {}
       }
-    });
-
-    const payload = {
-      category: 'Авто и техника',
-      subcategory: subcatSelect.options[subcatSelect.selectedIndex].text,
-      title: titleInput.value.trim(),
-      price: Number(document.getElementById('vi-ad-price').value),
-      district: document.getElementById('vi-ad-district').value,
-      contact: document.getElementById('vi-ad-contact').value.trim(),
-      description: document.getElementById('vi-ad-desc').value.trim(),
-      specs: specs,
-      photosCount: uploadedImages.filter(Boolean).length
-    };
-
-    // Здесь вызывается ваш fetch('/api/ads', { method: 'POST', body: JSON.stringify(payload) })
-    resultOutput.style.display = 'block';
-    resultOutput.textContent = 'Готовый объект для отправки в API / Cloudflare D1:\n\n' + JSON.stringify(payload, null, 2);
-  });
-
-  // Инициализация по умолчанию
-  renderCategory('cars');
-})();
-</script>
-
+      e.target.value = ""; renderPhotoSlots();
+      var cnt = photoSlots.filter(Boolean).length;
+      hint.textContent = cnt ? ("Загружено фото: " + cnt + " из 3") : "Первое фото — главное";
+    }
+    function removePhotoSlot(e, i) {
+      e.stopPropagation(); photoSlots[i] = "";
+      var c = photoSlots.filter(Boolean);
+      photoSlots = [c[0] || "", c[1] || "", c[2] || ""];
+      renderPhotoSlots();
+      document.getElementById("photoStatusHint").textContent = c.length ? ("Загружено фото: " + c.length + " из 3") : "Первое фото — главное";
+    }
+    function renderPhotoSlots() {
+      for (var i = 0; i < 3; i++) {
+        var s = document.getElementById("slot-" + i);
+        if (photoSlots[i]) {
+          s.className = "photo-slot filled";
+          s.innerHTML = '<img src="' + photoSlots[i] + '">' + (i === 0 ? '<span class="photo-slot-badge">Главное</span>' : '') + '<button type="button" class="photo-slot-del" onclick="removePhotoSlot(event,' + i + ')">✕</button>';
+        } else {
+          s.className = "photo-slot";
+          s.innerHTML = i === 0 ? '<span style="font-size:22px;">📷</span><span style="font-size:12px;font-weight:600;color:var(--primary-hover);">Главное фото</span>' : '<span style="font-size:20px;">➕</span><span style="font-size:12px;color:var(--muted);">Доп. фото ' + (i + 1) + '</span>';
+        }
+      }
+    }
+    function openFullPhoto(src) { document.getElementById("fullPhotoImg").src = src; openModal("modal-photo"); }
+    async function loadAds() {
+      var grid = document.getElementById("adsGrid"); grid.innerHTML = "<p>Загружаем свежие объявления...</p>";
+      try {
+        var res = await fetch(API_URL), data = await res.json();
+        if (data.ok && Array.isArray(data.ads) && data.ads.length) {
+          ads = data.ads.map(function(it) {
+            var place = "", deal = "", tags = [], desc = it.description || "";
+            if (desc.charAt(0) === "[" && desc.indexOf("]") > 0) {
+              var end = desc.indexOf("]"), parts = desc.slice(1, end).split("|").map(function(x) { return x.trim(); }).filter(Boolean);
+              place = parts[0] || ""; if (parts.length > 1) { deal = parts[1]; tags = parts.slice(2); }
+              desc = desc.slice(end + 1).trim();
+            }
+            return { id: it.id, category: it.category, district: it.district, place: place, dealType: deal, tags: tags, title: it.title, price: Number(it.price) || 0, desc: desc, contact: it.contact, image_url: it.image_url || "", icon: catIcon(it.category), created: it.created_at ? Math.floor(new Date(it.created_at + "Z").getTime() / 1000) : it.id };
+          });
+        } else ads = DEMO_ADS.slice();
+      } catch (e) { ads = DEMO_ADS.slice(); }
+      renderAds();
+    }
+    function initUI() {
+      var catGrid = document.getElementById("viCatGrid"), distList = document.getElementById("districtModalList"), adDist = document.getElementById("adDistrict");
+      DISTRICTS_DATA.forEach(function(d) {
+        var btn = document.createElement("button"); btn.type = "button";
+        btn.className = "district-option" + (d.name === selectedDistrict ? " active" : ""); btn.dataset.district = d.name;
+        btn.innerHTML = '<div><div>' + esc(d.name) + '</div><div class="district-sub">' + esc(d.sub) + '</div></div><span class="check-mark" style="color:#1d5e3a;font-weight:800;">' + (d.name === selectedDistrict ? "✓" : "") + '</span>';
+        btn.onclick = function() { selectedDistrict = d.name; document.getElementById("currentDistrictLabel").textContent = d.name; updateFiltersUI(); closeModal("modal-district"); renderAds(); };
+        distList.appendChild(btn);
+        if (d.name !== "Все районы") adDist.add(new Option(d.name, d.name));
+      });
+      [{ name: "Все рубрики", icon: "🗂" }].concat(CATEGORY_TREE).forEach(function(c) {
+        var card = document.createElement("button"); card.type = "button";
+        card.className = "vi-cat-card" + (c.name === selectedCategory ? " active" : ""); card.dataset.category = c.name;
+        card.innerHTML = '<span class="cat-icon">' + c.icon + '</span><span class="cat-name">' + esc(c.name) + '</span>';
+        card.onclick = function() { selectCategory(c.name, ""); };
+        catGrid.appendChild(card);
+      });
+      renderMegaMenuLeft(); renderMegaMenuRight(hoveredMegaCat); loadAds();
+    }
+    function renderMegaMenuLeft() {
+      var box = document.getElementById("megaLeft"); box.innerHTML = "";
+      var all = document.createElement("div"); all.className = "mega-cat-row" + (hoveredMegaCat === "Все рубрики" ? " active" : "");
+      all.innerHTML = '<span class="mega-cat-left"><span>🗂</span><span>Все рубрики</span></span><span>›</span>';
+      all.onclick = function() { selectCategory("Все рубрики", ""); closeMegaMenu(); };
+      box.appendChild(all);
+      CATEGORY_TREE.forEach(function(cat) {
+        var row = document.createElement("div"); row.className = "mega-cat-row" + (cat.name === hoveredMegaCat ? " active" : ""); row.dataset.cat = cat.name;
+        row.innerHTML = '<span class="mega-cat-left"><span>' + cat.icon + '</span><span>' + esc(cat.name) + '</span></span><span>›</span>';
+        row.onmouseenter = function() { hoveredMegaCat = cat.name; document.querySelectorAll(".mega-cat-row").forEach(function(r) { r.classList.toggle("active", r.dataset.cat === cat.name); }); renderMegaMenuRight(cat.name); };
+        row.onclick = function() { selectCategory(cat.name, ""); closeMegaMenu(); };
+        box.appendChild(row);
+      });
+    }
+    function renderMegaMenuRight(name) {
+      var box = document.getElementById("megaRight"), cat = CATEGORY_TREE.find(function(c) { return c.name === name; }) || CATEGORY_TREE[0], sc = escA(cat.name);
+      var grp = cat.groups.map(function(g) { return '<div class="mega-sub-group"><h4>' + esc(g.title) + '</h4><ul class="mega-sub-list">' + g.items.map(function(s) { return '<li><button type="button" onclick="selectSubcategory(\'' + sc + '\',\'' + escA(s) + '\')">' + esc(s) + '</button></li>'; }).join("") + '</ul></div>'; }).join("");
+      var srv = (cat.services || []).map(function(s) { return '<li><button type="button" onclick="handleMegaService(\'' + sc + '\',\'' + escA(s) + '\')">' + esc(s) + '</button></li>'; }).join("");
+      box.innerHTML = '<h3 class="mega-right-title" onclick="selectCategory(\'' + sc + '\',\'\');closeMegaMenu();">' + esc(cat.name) + ' ›</h3><div class="mega-right-body"><div class="mega-sub-columns">' + grp + '</div><div class="mega-services-card"><h4>Быстрые действия</h4><ul class="mega-services-list">' + srv + '</ul></div></div>';
+    }
+    function selectCategory(cat, sub) { selectedCategory = cat; selectedSubQuery = sub || ""; if (cat !== "Все рубрики") { hoveredMegaCat = cat; renderMegaMenuLeft(); renderMegaMenuRight(cat); } updateFiltersUI(); renderAds(); }
+    function selectSubcategory(cat, sub) { var kw = sub.split(/[\s,]+/)[0].toLowerCase(); selectedCategory = cat; selectedSubQuery = sub; document.getElementById("searchInput").value = kw.length > 3 ? kw.slice(0, -1) : kw; updateFiltersUI(); closeMegaMenu(); renderAds(); }
+    function handleMegaService(cat, act) {
+      closeMegaMenu(); var low = act.toLowerCase();
+      if (low.indexOf("подать") !== -1 || low.indexOf("разместить") !== -1 || low.indexOf("добавить") !== -1 || low.indexOf("продать") !== -1 || low.indexOf("предложить") !== -1) openAddModal(cat);
+      else if (low.indexOf("абан") !== -1) { selectedDistrict = "Абанский район"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(cat, ""); }
+      else if (low.indexOf("тасеев") !== -1 || low.indexOf("усолка") !== -1) { selectedDistrict = "Тасеевский район"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(cat, ""); }
+      else if (low.indexOf("канск") !== -1) { selectedDistrict = "Канск и окрестности"; document.getElementById("currentDistrictLabel").textContent = selectedDistrict; selectCategory(cat, ""); }
+      else if (low.indexOf("недорог") !== -1) { document.getElementById("sortSelect").value = "cheap"; selectCategory(cat, ""); }
+      else selectCategory(cat, "");
+    }
+    function resetSubFilter() { selectedSubQuery = ""; document.getElementById("searchInput").value = ""; renderAds(); }
+    function toggleMegaMenu() { var o = document.getElementById("viMegaDropdown").classList.toggle("open"); document.getElementById("megaMenuBtn").textContent = o ? "✕ Все категории" : "☰ Все категории"; }
+    function closeMegaMenu() { document.getElementById("viMegaDropdown").classList.remove("open"); document.getElementById("megaMenuBtn").textContent = "☰ Все категории"; }
+    function updateFiltersUI() {
+      document.querySelectorAll(".vi-cat-card").forEach(function(el) { el.classList.toggle("active", el.dataset.category === selectedCategory); });
+      document.querySelectorAll(".district-option").forEach(function(el) { var a = el.dataset.district === selectedDistrict; el.classList.toggle("active", a); el.querySelector(".check-mark").textContent = a ? "✓" : ""; });
+    }
+    function renderAds() {
+      var q = document.getElementById("searchInput").value.trim().toLowerCase(), sort = document.getElementById("sortSelect").value, grid = document.getElementById("adsGrid");
+      var list = ads.filter(function(it) { return (selectedDistrict === "Все районы" || it.district === selectedDistrict) && (selectedCategory === "Все рубрики" || it.category === selectedCategory) && (!q || (it.title + " " + it.desc + " " + it.place + " " + (it.tags || []).join(" ")).toLowerCase().indexOf(q) !== -1); });
+      if (sort === "cheap") list.sort(function(a, b) { return (a.price || 9999999) - (b.price || 9999999); }); else list.sort(function(a, b) { return b.created - a.created; });
+      var badge = selectedSubQuery ? '<span class="active-tag">' + esc(selectedSubQuery) + ' <button type="button" onclick="resetSubFilter()">✕</button></span>' : '';
+      document.getElementById("counterText").innerHTML = esc(selectedCategory) + ' • ' + esc(selectedDistrict) + ': найдено ' + list.length + ' ' + badge;
+      if (!list.length) { grid.innerHTML = '<p>По выбранным параметрам объявлений пока нет.</p>'; return; }
+      grid.innerHTML = "";
+      list.forEach(function(ad) {
+        var card = document.createElement("article"); card.className = "card";
+        var pLbl = ad.price > 0 ? ad.price.toLocaleString("ru-RU") + " ₽" : (ad.dealType === "Отдам даром" ? "Бесплатно" : "Договорная");
+        var loc = ad.place ? esc(ad.district) + " • " + esc(ad.place) : esc(ad.district);
+        var media = (ad.image_url && ad.image_url.indexOf("data:image/") === 0) ? '<div class="card-img-blur" style="background-image:url(\'' + ad.image_url + '\')"></div><img src="' + ad.image_url + '" onclick="openFullPhoto(this.src)">' : (ad.icon || "📌");
+        var tags = (ad.tags && ad.tags.length) ? '<div class="card-tags">' + ad.tags.map(function(t) { return '<span class="card-mini-tag">' + esc(t) + '</span>'; }).join("") + '</div>' : '';
+        card.innerHTML = '<div class="card-img">' + (ad.dealType ? '<span class="card-badge">' + esc(ad.dealType) + '</span>' : '') + media + '</div><div class="card-body"><div class="card-meta"><span>' + loc + '</span><span>' + esc(ad.category) + '</span></div><h3 class="card-title">' + esc(ad.title) + '</h3><div class="card-price">' + pLbl + '</div>' + tags + '<p class="card-desc">' + esc(ad.desc) + '</p><div class="card-footer"><span class="contact-pill">' + fmtContact(ad.contact) + '</span>' + (isModerator ? '<button type="button" class="btn btn-danger" onclick="deleteAd(\'' + escA(ad.id) + '\')">🗑 Удалить</button>' : '') + '</div></div>';
+        grid.appendChild(card);
+      });
+    }
+    async function submitAd(e) {
+      e.preventDefault();
+      var form = e.target, btn = form.querySelector('button[type="submit"]'), orig = btn.textContent;
+      var cat = finalPostCategory, deal = finalPostDeal, isJob = (deal === "Работа" || cat === "Работа"), isRealty = (cat === "Недвижимость"), isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
+      var meta = [document.getElementById("adPlace").value.trim(), deal].concat(finalPostTags);
+      if (isJob) { meta.push(document.getElementById("adJobSchedule").value); meta.push(document.getElementById("adJobExperience").value); }
+      else if (isRealty) {
+        var rooms = document.getElementById("adRealtyRooms").value, area = document.getElementById("adRealtyArea").value.trim(), floor = document.getElementById("adRealtyFloor").value.trim(), rep = document.getElementById("adRealtyRepair").value, sub = finalPostTags[0] || "";
+        if (rooms && !document.getElementById("realtyRoomsRow").classList.contains("hidden-block")) meta.push(rooms);
+        if (area) meta.push(area + (sub === "Земельные участки" ? " сот." : " м²"));
+        if (floor && !document.getElementById("realtyRoomsRow").classList.contains("hidden-block")) meta.push(floor + " эт.");
+        if (rep) meta.push(rep);
+      } else if (!isSrv) {
+        var cond = document.getElementById("adCondition").value, deliv = document.getElementById("adDelivery").value;
+        if (cond && !document.getElementById("goodsCondGroup").classList.contains("hidden-block")) meta.push(cond);
+        if (deliv) meta.push(deliv);
+      }
+      var sName = document.getElementById("adSellerName").value.trim(), cMeth = document.getElementById("adContactMethod").value, rawC = document.getElementById("adContact").value.trim();
+      var payload = { category: cat, district: document.getElementById("adDistrict").value, title: document.getElementById("adTitle").value.trim(), price: Number(document.getElementById("adPrice").value) || 0, description: "[" + meta.join(" | ") + "] " + document.getElementById("adDesc").value.trim(), contact: sName ? (sName + ": " + rawC + " (" + cMeth + ")") : (rawC + " (" + cMeth + ")"), image_url: photoSlots.find(Boolean) || "" };
+      btn.disabled = true; btn.textContent = "Публикуем...";
+      try {
+        var res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }), result = await res.json();
+        if (result.ok) { alert(result.message || "Объявление опубликовано!"); form.reset(); photoSlots = ["", "", ""]; renderPhotoSlots(); document.getElementById("titleCounter").textContent = "0"; document.getElementById("photoStatusHint").textContent = "Первое фото — главное"; closeModal("modal-add"); await loadAds(); }
+        else alert(result.error || "Ошибка публикации.");
+      } catch (err) { alert("Ошибка соединения с сервером."); }
+      finally { btn.disabled = false; btn.textContent = orig; }
+    }
+    async function deleteAd(id) {
+      if (!confirm("Удалить объявление навсегда?")) return;
+      try {
+        var res = await fetch(API_URL + "?id=" + encodeURIComponent(id), { method: "DELETE", headers: { "X-Admin-Pass": modPassword } }), result = await res.json();
+        if (result.ok) { ads = ads.filter(function(a) { return String(a.id) !== String(id); }); renderAds(); }
+        else { alert(result.error || "Ошибка удаления."); isModerator = false; modPassword = ""; document.getElementById("modBtn").textContent = "🔐 Модерация"; renderAds(); }
+      } catch (err) { alert("Ошибка соединения с сервером."); }
+    }
+    function toggleMod(en) {
+      if (en) { var p = document.getElementById("modPass").value.trim(); if (!p) { alert("Введите пароль модератора"); return; } modPassword = p; document.getElementById("modBtn").textContent = "🔓 Модерация (активна)"; }
+      else { modPassword = ""; document.getElementById("modBtn").textContent = "🔐 Модерация"; }
+      isModerator = en; closeModal("modal-mod"); renderAds();
+    }
+    function openModal(id) { document.getElementById(id).showModal(); }
+    function closeModal(id) { document.getElementById(id).close(); }
+    document.addEventListener("click", function(e) { var m = document.getElementById("viMegaDropdown"); if (m.classList.contains("open") && !e.target.closest("#viMegaDropdown") && !e.target.closest("#megaMenuBtn")) closeMegaMenu(); });
+    initUI();
+  </script>
 </body>
 </html>
