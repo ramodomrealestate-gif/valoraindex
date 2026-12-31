@@ -215,51 +215,6 @@
               </div>
             </div>
 
-            <!-- Динамический блок для категории «Авто и техника» -->
-<div id="auto-fields" class="hidden space-y-4 p-4 bg-emerald-50/50 rounded-xl border border-emerald-100 my-3">
-  <div class="font-semibold text-emerald-800 text-sm">Параметры транспорта и техники</div>
-  
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-    <div>
-      <label class="block text-xs text-gray-600 mb-1">Тип техники *</label>
-      <select id="auto-type" class="w-full p-2.5 bg-white border border-gray-200 rounded-lg text-sm">
-        <option value="Легковое авто">Легковое авто</option>
-        <option value="Мототехника">Мотоциклы и мототехника</option>
-        <option value="Спецтехника">Спецтехника и грузовики</option>
-        <option value="Запчасти и шины">Запчасти и шины</option>
-        <option value="Бытовая техника">Бытовая техника и электроника</option>
-      </select>
-    </div>
-    <div>
-      <label class="block text-xs text-gray-600 mb-1">Марка и модель *</label>
-      <input type="text" id="auto-model" placeholder="Например: Toyota Camry или УАЗ" class="w-full p-2.5 bg-white border border-gray-200 rounded-lg text-sm">
-    </div>
-  </div>
-
-  <div class="grid grid-cols-3 gap-3">
-    <div>
-      <label class="block text-xs text-gray-600 mb-1">Год выпуска</label>
-      <input type="number" id="auto-year" placeholder="2018" class="w-full p-2.5 bg-white border border-gray-200 rounded-lg text-sm">
-    </div>
-    <div>
-      <label class="block text-xs text-gray-600 mb-1">Пробег (км)</label>
-      <input type="number" id="auto-mileage" placeholder="85000" class="w-full p-2.5 bg-white border border-gray-200 rounded-lg text-sm">
-    </div>
-    <div>
-      <label class="block text-xs text-gray-600 mb-1">КПП / Двигатель</label>
-      <select id="auto-gearbox" class="w-full p-2.5 bg-white border border-gray-200 rounded-lg text-sm">
-        <option value="АКПП, Бензин">АКПП / Бензин</option>
-        <option value="МКПП, Бензин">МКПП / Бензин</option>
-        <option value="АКПП, Дизель">АКПП / Дизель</option>
-        <option value="МКПП, Дизель">МКПП / Дизель</option>
-        <option value="Гибрид / Электро">Гибрид / Электро</option>
-        <option value="Не применимо">Не применимо</option>
-      </select>
-    </div>
-  </div>
-</div>
-
-
             <div class="form-row-2 hidden-block" id="jobParamsRow">
               <div class="form-group">
                 <label for="adJobSchedule">График работы</label>
@@ -495,27 +450,11 @@
       document.getElementById("addModalTitle").textContent = labels[0] || "Новое объявление";
       document.getElementById("cascadeStepBox").classList.add("hidden-block");
       document.getElementById("fullAdForm").classList.remove("hidden-block");
-
-      var isJob = (deal === "Работа" || cat === "Работа"),
-          isRealty = (cat === "Недвижимость"),
-          isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка"),
-          isAuto = (cat === "Авто и техника");
-
-      // Убрали isAuto из showGoods, чтобы скрыть Состояние и Доставку
-      var showGoods = !(isJob || isSrv || isRealty || isAuto);
-
+      var isJob = (deal === "Работа" || cat === "Работа"), isRealty = (cat === "Недвижимость"), isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
+      var showGoods = !(isJob || isSrv || isRealty);
       document.getElementById("goodsParamsRow").classList.toggle("hidden-block", !showGoods);
       document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
       document.getElementById("realtyParamsBlock").classList.toggle("hidden-block", !isRealty);
-      document.getElementById("autoParamsRow").classList.toggle("hidden-block", !isAuto);
-
-      // Прячем кнопку «Бесплатно / Даром» для Авто и техники
-      document.querySelectorAll("#fullAdForm button").forEach(function(btn) {
-        if (btn.textContent.indexOf("Бесплатно") !== -1) {
-          btn.classList.toggle("hidden-block", isAuto);
-        }
-      });
-
        if (showGoods) {
      var cGrp = document.getElementById("goodsCondGroup"), cLbl = document.getElementById("goodsCondLabel"), cSel = document.getElementById("adCondition");
      cSel.innerHTML = "";
@@ -525,7 +464,6 @@
        cGrp.classList.remove("hidden-block"); cLbl.textContent = "Состояние / Характеристика";
        ["Не указывать", "Новое", "Б/у в отличном состоянии", "Б/у рабочее"].forEach(function(o) { cSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
      }
-
    }
       if (isRealty) {
         var sub = labels[1] || "", isLand = (sub === "Земельные участки"), isGC = (sub === "Гаражи и машиноместа" || sub === "Коммерческая недвижимость");
