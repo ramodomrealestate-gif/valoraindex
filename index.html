@@ -236,60 +236,6 @@
             </div>
 
             <div class="hidden-block" id="realtyParamsBlock">
-                          <div class="hidden-block" id="autoParamsBlock">
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="adAutoYear">Год выпуска</label>
-                  <input type="number" id="adAutoYear" min="1950" max="2027" placeholder="Например: 2015">
-                </div>
-                <div class="form-group">
-                  <label for="adAutoMileage">Пробег (км) или наработка (м/ч)</label>
-                  <input type="text" id="adAutoMileage" placeholder="Например: 120 000 км">
-                </div>
-              </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="adAutoEngine">Двигатель</label>
-                  <select id="adAutoEngine">
-                    <option value="">Не указывать</option>
-                    <option value="Бензин">Бензин</option>
-                    <option value="Дизель">Дизель</option>
-                    <option value="Газ / Бензин">Газ / Бензин</option>
-                    <option value="Электро / Гибрид">Электро / Гибрид</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label for="adAutoGearbox">Коробка передач</label>
-                  <select id="adAutoGearbox">
-                    <option value="">Не указывать</option>
-                    <option value="Механика">Механика (МКПП)</option>
-                    <option value="Автомат">Автомат (АКПП)</option>
-                    <option value="Вариатор">Вариатор</option>
-                    <option value="Робот">Робот</option>
-                  </select>
-                </div>
-              </div>
-              <div class="form-row-2">
-                <div class="form-group">
-                  <label for="adAutoDrive">Привод</label>
-                  <select id="adAutoDrive">
-                    <option value="">Не указывать</option>
-                    <option value="Полный (4WD)">Полный (4WD)</option>
-                    <option value="Передний">Передний</option>
-                    <option value="Задний">Задний</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label for="adAutoState">Состояние и документы</label>
-                  <select id="adAutoState">
-                    <option value="На ходу, с документами">На ходу, с документами</option>
-                    <option value="Требует ремонта">Требует ремонта</option>
-                    <option value="Без документов / На запчасти">Без документов / На запчасти</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
               <div class="form-row-2" id="realtyRoomsRow">
                 <div class="form-group">
                   <label for="adRealtyRooms">Количество комнат</label>
@@ -504,13 +450,11 @@
       document.getElementById("addModalTitle").textContent = labels[0] || "Новое объявление";
       document.getElementById("cascadeStepBox").classList.add("hidden-block");
       document.getElementById("fullAdForm").classList.remove("hidden-block");
-            var isJob = (deal === "Работа" || cat === "Работа"), isRealty = (cat === "Недвижимость"), isAuto = (cat === "Авто и техника"), isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
-      var showGoods = !(isJob || isSrv || isRealty || isAuto);
+      var isJob = (deal === "Работа" || cat === "Работа"), isRealty = (cat === "Недвижимость"), isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
+      var showGoods = !(isJob || isSrv || isRealty);
       document.getElementById("goodsParamsRow").classList.toggle("hidden-block", !showGoods);
       document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
       document.getElementById("realtyParamsBlock").classList.toggle("hidden-block", !isRealty);
-      document.getElementById("autoParamsBlock").classList.toggle("hidden-block", !isAuto);
-
        if (showGoods) {
      var cGrp = document.getElementById("goodsCondGroup"), cLbl = document.getElementById("goodsCondLabel"), cSel = document.getElementById("adCondition");
      cSel.innerHTML = "";
@@ -700,20 +644,6 @@
         if (area) meta.push(area + (sub === "Земельные участки" ? " сот." : " м²"));
         if (floor && !document.getElementById("realtyRoomsRow").classList.contains("hidden-block")) meta.push(floor + " эт.");
         if (rep) meta.push(rep);
-        else if (isAuto) {
-              var cat = finalPostCategory, deal = finalPostDeal, isJob = (deal === "Работа" || cat === "Работа"), isRealty = (cat === "Недвижимость"), isAuto = (cat === "Авто и техника"), isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
-      var meta = [document.getElementById("adPlace").value.trim(), deal].concat(finalPostTags);
-      if (isJob) { meta.push(document.getElementById("adJobSchedule").value); meta.push(document.getElementById("adJobExperience").value); }
-      else if (isAuto) {
-        var yr = document.getElementById("adAutoYear").value.trim(), ml = document.getElementById("adAutoMileage").value.trim(), eng = document.getElementById("adAutoEngine").value, gb = document.getElementById("adAutoGearbox").value, drv = document.getElementById("adAutoDrive").value, st = document.getElementById("adAutoState").value;
-        if (yr) meta.push(yr + " г.");
-        if (ml) meta.push(ml);
-        if (eng) meta.push(eng);
-        if (gb) meta.push(gb);
-        if (drv) meta.push(drv);
-        if (st) meta.push(st);
-      }
-
       } else if (!isSrv) {
         var cond = document.getElementById("adCondition").value, deliv = document.getElementById("adDelivery").value;
         if (cond && !document.getElementById("goodsCondGroup").classList.contains("hidden-block")) meta.push(cond);
