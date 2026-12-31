@@ -455,18 +455,16 @@
       document.getElementById("goodsParamsRow").classList.toggle("hidden-block", !showGoods);
       document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
       document.getElementById("realtyParamsBlock").classList.toggle("hidden-block", !isRealty);
-      if (showGoods) {
-        var cGrp = document.getElementById("goodsCondGroup"), cLbl = document.getElementById("goodsCondLabel"), cSel = document.getElementById("adCondition");
-        cSel.innerHTML = "";
-        if (cat === "Дрова и уголь") cGrp.classList.add("hidden-block");
-        else if (cat === "ЛПХ и продукты") {
-          cGrp.classList.remove("hidden-block"); cLbl.textContent = "Происхождение";
-          ["Не указывать", "Своего хозяйства / Домашнее", "Дикоросы / Сбор в тайге", "Фермерское"].forEach(function(o) { cSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
-        } else {
-          cGrp.classList.remove("hidden-block"); cLbl.textContent = "Состояние / Характеристика";
-          ["Не указывать", "Новое", "Б/у в отличном состоянии", "Б/у рабочее"].forEach(function(o) { cSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
-        }
-      }
+       if (showGoods) {
+     var cGrp = document.getElementById("goodsCondGroup"), cLbl = document.getElementById("goodsCondLabel"), cSel = document.getElementById("adCondition");
+     cSel.innerHTML = "";
+     if (cat === "Дрова и уголь" || cat === "ЛПХ и продукты") {
+       cGrp.classList.add("hidden-block");
+     } else {
+       cGrp.classList.remove("hidden-block"); cLbl.textContent = "Состояние / Характеристика";
+       ["Не указывать", "Новое", "Б/у в отличном состоянии", "Б/у рабочее"].forEach(function(o) { cSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
+     }
+   }
       if (isRealty) {
         var sub = labels[1] || "", isLand = (sub === "Земельные участки"), isGC = (sub === "Гаражи и машиноместа" || sub === "Коммерческая недвижимость");
         document.getElementById("realtyRoomsRow").classList.toggle("hidden-block", isLand || isGC);
