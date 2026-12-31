@@ -71,7 +71,6 @@
     .contact-pill { background:var(--primary-light); color:var(--primary-hover); border:1px solid var(--primary-soft); padding:6px 10px; border-radius:8px; font-size:13px; font-weight:600; }
     .contact-pill a { color:var(--primary); text-decoration:none; border-bottom:1.5px dashed var(--primary); font-weight:700; }
     .contact-pill a:hover { border-bottom-style:solid; color:var(--primary-hover); }
-
     dialog { border:none; border-radius:16px; padding:0; max-width:980px; width:96%; box-shadow:0 24px 60px rgba(0,0,0,.28); background:var(--surface); max-height:92vh; overflow:hidden; }
     dialog::backdrop { background:rgba(17,24,39,.65); }
     .modal-shell { display:flex; flex-direction:column; max-height:92vh; }
@@ -79,7 +78,6 @@
     .modal-head h3 { margin:0; font-size:22px; font-weight:800; }
     .close-btn { background:#f3f4f6; border:none; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer; }
     .modal-scroll-body { padding:20px 24px 28px; overflow-y:auto; }
-
     .cascade-columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; align-items:start; }
     .cascade-col { display:flex; flex-direction:column; gap:4px; }
     .cascade-item { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:11px 14px; border:none; border-radius:10px; background:transparent; color:var(--text); font-size:14.5px; font-weight:500; text-align:left; cursor:pointer; font-family:inherit; }
@@ -88,7 +86,6 @@
     .cascade-arrow { color:#6b7280; font-size:16px; line-height:1; flex-shrink:0; }
     .chosen-path-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; background:var(--primary-light); border:1px solid var(--primary-soft); padding:12px 16px; border-radius:12px; margin-bottom:20px; }
     .chosen-path-text { font-size:14.5px; font-weight:700; color:var(--primary-hover); }
-
     .form-section { margin-bottom:22px; padding-bottom:18px; border-bottom:1px solid #eef2ef; }
     .form-section-title { font-size:16px; font-weight:800; color:var(--primary); margin:0 0 12px; }
     .form-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
@@ -265,6 +262,60 @@
               </div>
             </div>
 
+            <div class="hidden-block" id="autoParamsBlock">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="adAutoYear">Год выпуска</label>
+                  <input type="number" id="adAutoYear" min="1950" max="2027" placeholder="Например: 2015">
+                </div>
+                <div class="form-group">
+                  <label for="adAutoMileage">Пробег (км) или наработка (м/ч)</label>
+                  <input type="text" id="adAutoMileage" placeholder="Например: 120 000 км">
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="adAutoEngine">Двигатель</label>
+                  <select id="adAutoEngine">
+                    <option value="">Не указывать</option>
+                    <option value="Бензин">Бензин</option>
+                    <option value="Дизель">Дизель</option>
+                    <option value="Газ / Бензин">Газ / Бензин</option>
+                    <option value="Электро / Гибрид">Электро / Гибрид</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="adAutoGearbox">Коробка передач</label>
+                  <select id="adAutoGearbox">
+                    <option value="">Не указывать</option>
+                    <option value="Механика">Механика (МКПП)</option>
+                    <option value="Автомат">Автомат (АКПП)</option>
+                    <option value="Вариатор">Вариатор</option>
+                    <option value="Робот">Робот</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="adAutoDrive">Привод</label>
+                  <select id="adAutoDrive">
+                    <option value="">Не указывать</option>
+                    <option value="Полный (4WD)">Полный (4WD)</option>
+                    <option value="Передний">Передний</option>
+                    <option value="Задний">Задний</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="adAutoState">Состояние и документы</label>
+                  <select id="adAutoState">
+                    <option value="На ходу, с документами">На ходу, с документами</option>
+                    <option value="Требует ремонта">Требует ремонта</option>
+                    <option value="Без документов / На запчасти">Без документов / На запчасти</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
             <div class="form-group">
               <label><span>Фотографии (до 3 шт., сжимаются автоматически)</span><span class="label-hint" id="photoStatusHint">Первое фото — главное</span></label>
               <div class="photo-grid-upload" id="photoSlotsGrid">
@@ -350,7 +401,7 @@
     var CATEGORY_TREE = [
       { name: "Дрова и уголь", icon: "🪵", groups: [{ title: "Твёрдое топливо", items: ["Дрова берёзовые", "Дрова сосновые и лиственница", "Уголь, горбыль и опилки"] }], services: ["Подать объявление о доставке", "Показать предложения в Абане", "Показать предложения в Тасеево"] },
       { name: "ЛПХ и продукты", icon: "🌾", groups: [{ title: "Молоко и мясо", items: ["Домашнее молоко, сметана, творог", "Мясо, птица, домашние яйца", "Мёд и продукты пчеловодства"] }, { title: "Огород, зерно и дикоросы", items: ["Картофель, овощи, корнеплоды", "Зерно, фураж, комбикорм", "Ягоды, грибы, орех, саженцы"] }], services: ["Разместить продукцию ЛПХ", "Свежие предложения за сегодня"] },
-      { name: "Услуги", icon: "🚜", groups: [{ title: "Техника и участок", items: ["Вспашка огородов и покос", "Уборка и вывоз снега", "Распиловка и колка дров"] }, { title: "Стройка и быт", items: ["Ремонт печей и электрики", "Строительство бань и заборов", "Бурение скважин и септики"] }], services: ["Предложить услуги техники", "Найти мастера в районе"] },
+      { name: "Услуги", icon: "🚜", groups: [{ title: "Техника и участок", items: ["Вспашка огородов и покос", "Уборка и вывоз снега", "Распиловка и колка дров"] }, { title: "Стройка и быт", items: ["Печник", "Электрик", "Строительство бань и заборов", "Бурение скважин и септики"] }], services: ["Предложить услуги техники", "Найти мастера в районе"] },
       { name: "Недвижимость", icon: "🏡", groups: [{ title: "Купить жильё", items: ["Дома, дачи и коттеджи", "Квартиры в райцентрах", "Земельные участки и паи"] }, { title: "Снять и коммерция", items: ["Снять дом или квартиру", "Посуточно для гостей и командировок", "Гаражи, склады и базы"] }], services: ["Разместить объект", "Смотреть объекты в Канске"] },
       { name: "Авто и техника", icon: "⚙️", groups: [{ title: "Транспорт", items: ["Легковые автомобили", "УАЗ, Нива и внедорожники", "Мототехника, снегоходы, лодки"] }, { title: "Спецтехника и запчасти", items: ["Тракторы и сельхозтехника", "Грузовики и прицепы", "Шины, диски и запчасти"] }], services: ["Продать технику", "Показать недорогие варианты"] },
       { name: "Путешествия и рыбалка", icon: "🎣", groups: [{ title: "Рыбалка и тайга", items: ["Заброска на Усолку и Бирюсу", "Аренда лодок и моторов", "Снасти и снаряжение"] }, { title: "Отдых на природе", items: ["Аренда бань и гостевых домов", "Базы отдыха и заимки", "Туры выходного дня"] }], services: ["Добавить базу или маршрут", "Все предложения по реке Усолка"] },
@@ -370,7 +421,7 @@
       ]},
       { label: "Дрова и уголь", category: "Дрова и уголь", children: [{ label: "Дрова берёзовые", children: D_STD }, { label: "Дрова сосновые и лиственница", children: D_STD }, { label: "Уголь, горбыль и опилки", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] }] },
       { label: "ЛПХ и продукты", category: "ЛПХ и продукты", children: [{ label: "Домашнее молоко, сметана, творог", deal: "Продам" }, { label: "Мясо, птица, домашние яйца", deal: "Продам" }, { label: "Мёд и продукты пчеловодства", deal: "Продам" }, { label: "Картофель, овощи, корнеплоды", children: D_STD }, { label: "Зерно, фураж, комбикорм", children: D_STD }, { label: "Ягоды, грибы, орех, саженцы", deal: "Продам" }] },
-      { label: "Услуги", category: "Услуги", deal: "Услуги", children: [{ label: "Вспашка огородов" }, { label: "Покос травы" }, { label: "Уборка и вывоз снега" }, { label: "Распиловка и колка дров" }, { label: "Печник" }, { label: "Электрик" }, { label: "Ремонт домов" }, { label: "Строительство заборов" }, { label: "Бурение скважин" }, { label: "Копка септиков" }] },
+      { label: "Услуги", category: "Услуги", deal: "Услуги", children: [{ label: "Вспашка огородов и покос" }, { label: "Уборка и вывоз снега" }, { label: "Распиловка и колка дров" }, { label: "Печник" }, { label: "Электрик" }, { label: "Строительство бань и заборов" }, { label: "Бурение скважин и септики" }] },
       { label: "Авто и техника", category: "Авто и техника", children: [{ label: "Легковые автомобили", children: D_STD }, { label: "УАЗ, Нива и внедорожники", children: D_STD }, { label: "Мототехника, снегоходы, лодки", children: D_STD }, { label: "Тракторы и сельхозтехника", children: D_STD }, { label: "Грузовики, прицепы и запчасти", children: D_STD }] },
       { label: "Работа", category: "Работа", deal: "Работа", children: [{ label: "Вакансия (ищу сотрудника)", children: [{ label: "Водители и трактористы" }, { label: "Лесозаготовка и пилорамы" }, { label: "Торговля, услуги, производство" }] }, { label: "Резюме (ищу работу)" }, { label: "Разовая подработка" }] },
       { label: "Путешествия и рыбалка", category: "Путешествия и рыбалка", children: [{ label: "Заброска на Усолку и Бирюсу", deal: "Услуги" }, { label: "Аренда бань и гостевых домов", deal: "Услуги" }, { label: "Аренда лодок и моторов", deal: "Услуги" }, { label: "Снасти и снаряжение", deal: "Продам" }] },
@@ -380,11 +431,12 @@
     var DEMO_ADS = [
       { id: "demo-1", category: "Дрова и уголь", district: "Абанский район", place: "п. Абан", title: "Дрова берёзовые колотые с доставкой", price: 2500, desc: "Сухая берёза, честный объём, привезём в день заказа по району.", contact: "+7 (902) 000-11-22", icon: "🪵", image_url: "", dealType: "Продам", tags: ["Дрова берёзовые", "Доставка по району"], created: 1735500000 },
       { id: "demo-2", category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка", title: "Заброска на рыбалку и аренда бани", price: 0, desc: "Доставка до таёжных стоянок на УАЗе, ночлег и баня на берегу.", contact: "@taiga_usolka", icon: "🎣", image_url: "", dealType: "Услуги", tags: ["Заброска на Усолку и Бирюсу"], created: 1735510000 },
-      { id: "demo-3", category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское", title: "Домашнее молоко, сметана и творог", price: 350, desc: "Свежая утренняя молочная продукция со своего подворья.", contact: "+7 (913) 000-33-44", icon: "🌾", image_url: "", dealType: "Продам", tags: ["Свежее / Своего хозяйства"], created: 1735520000 }
+      { id: "demo-3", category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское", title: "Домашнее молоко, сметана и творог", price: 350, desc: "Свежая утренняя молочная продукция со своего подворья.", contact: "+7 (913) 000-33-44", icon: "🌾", image_url: "", dealType: "Продам", tags: ["Самовывоз"], created: 1735520000 }
     ];
     var selectedDistrict = "Все районы", selectedCategory = "Все рубрики", selectedSubQuery = "", hoveredMegaCat = CATEGORY_TREE[0].name;
     var isModerator = false, modPassword = "", cascadePath = [], finalPostCategory = "Дрова и уголь", finalPostDeal = "Продам", finalPostTags = [];
     var photoSlots = ["", "", ""], activeSlotIndex = 0, ads = [];
+
     function esc(s) { return String(s || "").replace(/[&<>"]/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     function escA(s) { return String(s || "").replace(/['"\\]/g, ""); }
     function fmtContact(raw) {
@@ -439,53 +491,7 @@
       }
     }
     function finishCascadeSelection() {
-      var list = POST_CASCADE_TREE, labels = [], cat = "Разное", deal = "Продам";
-      for (var i = 0; i < cascadePath.length; i++) {
-        var n = list[cascadePath[i]]; if (!n) break;
-        labels.push(n.label); if (n.category) cat = n.category; if (n.deal) deal = n.deal; list = n.children || [];
-      }
-      finalPostCategory = cat; finalPostDeal = deal;
-      finalPostTags = labels.slice(1).filter(function(l) { return l !== deal; });
-      document.getElementById("chosenPathText").textContent = labels.join(" › ");
-      document.getElementById("addModalTitle").textContent = labels[0] || "Новое объявление";
-      document.getElementById("cascadeStepBox").classList.add("hidden-block");
-      document.getElementById("fullAdForm").classList.remove("hidden-block");
-      var isJob = (deal === "Работа" || cat === "Работа"), isRealty = (cat === "Недвижимость"), isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
-      var showGoods = !(isJob || isSrv || isRealty);
-      document.getElementById("goodsParamsRow").classList.toggle("hidden-block", !showGoods);
-      document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
-      document.getElementById("realtyParamsBlock").classList.toggle("hidden-block", !isRealty);
-       if (showGoods) {
-     var cGrp = document.getElementById("goodsCondGroup"), cLbl = document.getElementById("goodsCondLabel"), cSel = document.getElementById("adCondition");
-     cSel.innerHTML = "";
-     if (cat === "Дрова и уголь" || cat === "ЛПХ и продукты") {
-       cGrp.classList.add("hidden-block");
-     } else {
-       cGrp.classList.remove("hidden-block"); cLbl.textContent = "Состояние / Характеристика";
-       ["Не указывать", "Новое", "Б/у в отличном состоянии", "Б/у рабочее"].forEach(function(o) { cSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
-     }
-   }
-      if (isRealty) {
-        var sub = labels[1] || "", isLand = (sub === "Земельные участки"), isGC = (sub === "Гаражи и машиноместа" || sub === "Коммерческая недвижимость");
-        document.getElementById("realtyRoomsRow").classList.toggle("hidden-block", isLand || isGC);
-        document.getElementById("realtyAreaLabel").textContent = isLand ? "Площадь участка (соток)" : "Общая площадь (м²)";
-        document.getElementById("adRealtyArea").placeholder = isLand ? "Например: 10" : "Например: 54";
-        var eLbl = document.getElementById("realtyExtraLabel"), eSel = document.getElementById("adRealtyRepair"), opts = ["Не указывать"];
-        eSel.innerHTML = "";
-        if (isLand) { eLbl.textContent = "Категория земель"; opts = opts.concat(["ИЖС (под строительство дома)", "ЛПХ (личное подсобное хозяйство)", "СНТ / ДНП (дача, садоводство)", "Земли сельхозназначения / Пай"]); }
-        else if (sub === "Гаражи и машиноместа") { eLbl.textContent = "Тип гаража"; opts = opts.concat(["Капитальный (кирпич / блок)", "Металлический", "Деревянный", "Машиноместо / Навес"]); }
-        else if (sub === "Коммерческая недвижимость") { eLbl.textContent = "Назначение помещения"; opts = opts.concat(["Свободного назначения", "Торговое помещение", "Склад / Производство / База", "Офис"]); }
-        else { eLbl.textContent = "Ремонт / Состояние"; opts = opts.concat(["Косметический ремонт", "Евроремонт", "Требует ремонта", "Без отделки"]); }
-        opts.forEach(function(o) { eSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
-      }
-      document.getElementById("freePresetBtn").classList.toggle("hidden-block", isJob || isRealty);
-      document.getElementById("sec2Title").textContent = isJob ? "1. Условия работы и описание" : (isRealty ? "1. Параметры объекта и описание" : "1. Внешний вид и описание");
-      document.getElementById("sec3Title").textContent = isJob ? "2. Зарплата" : "2. Цена";
-      document.getElementById("priceLabel").textContent = isJob ? "Зарплата в рублях" : "Стоимость в рублях";
-      document.getElementById("sec4Title").textContent = isJob ? "3. Место работы" : (isRealty ? "3. Адрес объекта" : "3. Место сделки");
-      if (deal === "Отдам даром") setPricePreset(0, "Бесплатно");
-    }
-    function setPricePreset(v, lbl) { document.getElementById("adPrice").value = v; document.getElementById("priceModeHint").textContent = "Выбрано: " + lbl; }
+         function setPricePreset(v, lbl) { document.getElementById("adPrice").value = v; document.getElementById("priceModeHint").textContent = "Выбрано: " + lbl; }
     function triggerSlotUpload(i) { activeSlotIndex = i; document.getElementById("multiPhotoInput").click(); }
     function compressImageFile(file, maxS, q) {
       return new Promise(function(res, rej) {
@@ -635,7 +641,7 @@
     async function submitAd(e) {
       e.preventDefault();
       var form = e.target, btn = form.querySelector('button[type="submit"]'), orig = btn.textContent;
-      var cat = finalPostCategory, deal = finalPostDeal, isJob = (deal === "Работа" || cat === "Работа"), isRealty = (cat === "Недвижимость"), isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
+      var cat = finalPostCategory, deal = finalPostDeal, isJob = (deal === "Работа" || cat === "Работа"), isRealty = (cat === "Недвижимость"), isAuto = (cat === "Авто и техника"), isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
       var meta = [document.getElementById("adPlace").value.trim(), deal].concat(finalPostTags);
       if (isJob) { meta.push(document.getElementById("adJobSchedule").value); meta.push(document.getElementById("adJobExperience").value); }
       else if (isRealty) {
@@ -644,6 +650,14 @@
         if (area) meta.push(area + (sub === "Земельные участки" ? " сот." : " м²"));
         if (floor && !document.getElementById("realtyRoomsRow").classList.contains("hidden-block")) meta.push(floor + " эт.");
         if (rep) meta.push(rep);
+      } else if (isAuto) {
+        var yr = document.getElementById("adAutoYear").value.trim(), ml = document.getElementById("adAutoMileage").value.trim(), eng = document.getElementById("adAutoEngine").value, gb = document.getElementById("adAutoGearbox").value, drv = document.getElementById("adAutoDrive").value, st = document.getElementById("adAutoState").value;
+        if (yr) meta.push(yr + " г.");
+        if (ml) meta.push(ml);
+        if (eng) meta.push(eng);
+        if (gb) meta.push(gb);
+        if (drv) meta.push(drv);
+        if (st) meta.push(st);
       } else if (!isSrv) {
         var cond = document.getElementById("adCondition").value, deliv = document.getElementById("adDelivery").value;
         if (cond && !document.getElementById("goodsCondGroup").classList.contains("hidden-block")) meta.push(cond);
