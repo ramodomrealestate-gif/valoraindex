@@ -358,75 +358,33 @@
       { name: "Работа", icon: "💼", groups: [{ title: "Вакансии", items: ["Водители и трактористы", "Лесозаготовка и пилорамы", "Торговля, сфера услуг, вахта"] }, { title: "Подработка", items: ["Разовая помощь по хозяйству", "Резюме соискателей"] }], services: ["Разместить вакансию", "Свежие вакансии районов"] },
       { name: "Разное", icon: "📌", groups: [{ title: "Для дома и семьи", items: ["Мебель и бытовая техника", "Одежда и детские товары", "Стройматериалы и пиломатериал"] }, { title: "Сообщество", items: ["Отдам даром", "Бюро находок и потеряшки"] }], services: ["Подать объявление бесплатно"] }
     ];
-    var DEAL_STD = [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }];
-    var DEAL_RENT = [{ label: "Продам", deal: "Продам" }, { label: "Сдам", deal: "Сдам" }, { label: "Куплю", deal: "Куплю" }, { label: "Сниму", deal: "Сниму" }];
+    var D_STD = [{ label: "Продам", deal: "Продам" }, { label: "Куплю", deal: "Куплю" }];
+    var D_RENT = [{ label: "Продам", deal: "Продам" }, { label: "Сдам", deal: "Сдам" }, { label: "Куплю", deal: "Куплю" }, { label: "Сниму", deal: "Сниму" }];
     var POST_CASCADE_TREE = [
       { label: "Недвижимость", category: "Недвижимость", children: [
-        { label: "Квартиры", children: [
-          { label: "Продам", deal: "Продам", children: [{ label: "Вторичка" }, { label: "Новостройка" }] },
-          { label: "Сдам", deal: "Сдам", children: [{ label: "На длительный срок" }, { label: "Посуточно" }] },
-          { label: "Куплю", deal: "Куплю" }, { label: "Сниму", deal: "Сниму" }
-        ]},
-        { label: "Дома, дачи, коттеджи", children: [
-          { label: "Продам", deal: "Продам" },
-          { label: "Сдам", deal: "Сдам", children: [{ label: "На длительный срок" }, { label: "Посуточно" }] },
-          { label: "Куплю", deal: "Куплю" }, { label: "Сниму", deal: "Сниму" }
-        ]},
-        { label: "Земельные участки", children: DEAL_STD },
-        { label: "Гаражи и машиноместа", children: DEAL_RENT },
-        { label: "Коммерческая недвижимость", children: DEAL_RENT }
+        { label: "Квартиры", children: [{ label: "Продам", deal: "Продам", children: [{ label: "Вторичка" }, { label: "Новостройка" }] }, { label: "Сдам", deal: "Сдам", children: [{ label: "На длительный срок" }, { label: "Посуточно" }] }, { label: "Куплю", deal: "Куплю" }, { label: "Сниму", deal: "Сниму" }] },
+        { label: "Дома, дачи, коттеджи", children: [{ label: "Продам", deal: "Продам" }, { label: "Сдам", deal: "Сдам", children: [{ label: "На длительный срок" }, { label: "Посуточно" }] }, { label: "Куплю", deal: "Куплю" }, { label: "Сниму", deal: "Сниму" }] },
+        { label: "Земельные участки", children: D_STD },
+        { label: "Гаражи и машиноместа", children: D_RENT },
+        { label: "Коммерческая недвижимость", children: D_RENT }
       ]},
-      { label: "Дрова и уголь", category: "Дрова и уголь", children: [
-        { label: "Дрова берёзовые", children: DEAL_STD },
-        { label: "Дрова сосновые и лиственница", children: DEAL_STD },
-        { label: "Уголь, горбыль и опилки", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] }
-      ]},
-      { label: "ЛПХ и продукты", category: "ЛПХ и продукты", children: [
-        { label: "Домашнее молоко, сметана, творог", deal: "Продам" },
-        { label: "Мясо, птица, домашние яйца", deal: "Продам" },
-        { label: "Мёд и продукты пчеловодства", deal: "Продам" },
-        { label: "Картофель, овощи, корнеплоды", children: DEAL_STD },
-        { label: "Зерно, фураж, комбикорм", children: DEAL_STD },
-        { label: "Ягоды, грибы, орех, саженцы", deal: "Продам" }
-      ]},
-      { label: "Услуги", category: "Услуги", deal: "Услуги", children: [
-        { label: "Вспашка огородов и покос" }, { label: "Уборка и вывоз снега" }, { label: "Распиловка и колка дров" },
-        { label: "Ремонт печей и электрики" }, { label: "Строительство бань и заборов" }, { label: "Бурение скважин и септики" }
-      ]},
-      { label: "Авто и техника", category: "Авто и техника", children: [
-        { label: "Легковые автомобили", children: DEAL_STD }, { label: "УАЗ, Нива и внедорожники", children: DEAL_STD },
-        { label: "Мототехника, снегоходы, лодки", children: DEAL_STD }, { label: "Тракторы и сельхозтехника", children: DEAL_STD },
-        { label: "Грузовики, прицепы и запчасти", children: DEAL_STD }
-      ]},
-      { label: "Работа", category: "Работа", deal: "Работа", children: [
-        { label: "Вакансия (ищу сотрудника)", children: [{ label: "Водители и трактористы" }, { label: "Лесозаготовка и пилорамы" }, { label: "Торговля, услуги, производство" }] },
-        { label: "Резюме (ищу работу)" }, { label: "Разовая подработка" }
-      ]},
-      { label: "Путешествия и рыбалка", category: "Путешествия и рыбалка", children: [
-        { label: "Заброска на Усолку и Бирюсу", deal: "Услуги" }, { label: "Аренда бань и гостевых домов", deal: "Услуги" },
-        { label: "Аренда лодок и моторов", deal: "Услуги" }, { label: "Снасти и снаряжение", deal: "Продам" }
-      ]},
-      { label: "Попутчики и доставка", category: "Попутчики и доставка", deal: "Услуги", children: [
-        { label: "Абан — Канск — Красноярск" }, { label: "Тасеево — Канск — Красноярск" },
-        { label: "Дзержинское — Канск" }, { label: "Грузоперевозки и доставка по району" }
-      ]},
-      { label: "Разное", category: "Разное", children: [
-        { label: "Мебель и бытовая техника", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] },
-        { label: "Стройматериалы и пиломатериал", children: DEAL_STD },
-        { label: "Одежда и детские товары", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] },
-        { label: "Бюро находок и потеряшки", deal: "Отдам даром" }
-      ]}
+      { label: "Дрова и уголь", category: "Дрова и уголь", children: [{ label: "Дрова берёзовые", children: D_STD }, { label: "Дрова сосновые и лиственница", children: D_STD }, { label: "Уголь, горбыль и опилки", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] }] },
+      { label: "ЛПХ и продукты", category: "ЛПХ и продукты", children: [{ label: "Домашнее молоко, сметана, творог", deal: "Продам" }, { label: "Мясо, птица, домашние яйца", deal: "Продам" }, { label: "Мёд и продукты пчеловодства", deal: "Продам" }, { label: "Картофель, овощи, корнеплоды", children: D_STD }, { label: "Зерно, фураж, комбикорм", children: D_STD }, { label: "Ягоды, грибы, орех, саженцы", deal: "Продам" }] },
+      { label: "Услуги", category: "Услуги", deal: "Услуги", children: [{ label: "Вспашка огородов и покос" }, { label: "Уборка и вывоз снега" }, { label: "Распиловка и колка дров" }, { label: "Ремонт печей и электрики" }, { label: "Строительство бань и заборов" }, { label: "Бурение скважин и септики" }] },
+      { label: "Авто и техника", category: "Авто и техника", children: [{ label: "Легковые автомобили", children: D_STD }, { label: "УАЗ, Нива и внедорожники", children: D_STD }, { label: "Мототехника, снегоходы, лодки", children: D_STD }, { label: "Тракторы и сельхозтехника", children: D_STD }, { label: "Грузовики, прицепы и запчасти", children: D_STD }] },
+      { label: "Работа", category: "Работа", deal: "Работа", children: [{ label: "Вакансия (ищу сотрудника)", children: [{ label: "Водители и трактористы" }, { label: "Лесозаготовка и пилорамы" }, { label: "Торговля, услуги, производство" }] }, { label: "Резюме (ищу работу)" }, { label: "Разовая подработка" }] },
+      { label: "Путешествия и рыбалка", category: "Путешествия и рыбалка", children: [{ label: "Заброска на Усолку и Бирюсу", deal: "Услуги" }, { label: "Аренда бань и гостевых домов", deal: "Услуги" }, { label: "Аренда лодок и моторов", deal: "Услуги" }, { label: "Снасти и снаряжение", deal: "Продам" }] },
+      { label: "Попутчики и доставка", category: "Попутчики и доставка", deal: "Услуги", children: [{ label: "Абан — Канск — Красноярск" }, { label: "Тасеево — Канск — Красноярск" }, { label: "Дзержинское — Канск" }, { label: "Грузоперевозки и доставка по району" }] },
+      { label: "Разное", category: "Разное", children: [{ label: "Мебель и бытовая техника", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] }, { label: "Стройматериалы и пиломатериал", children: D_STD }, { label: "Одежда и детские товары", children: [{ label: "Продам", deal: "Продам" }, { label: "Отдам даром", deal: "Отдам даром" }] }, { label: "Бюро находок и потеряшки", deal: "Отдам даром" }] }
     ];
     var DEMO_ADS = [
       { id: "demo-1", category: "Дрова и уголь", district: "Абанский район", place: "п. Абан", title: "Дрова берёзовые колотые с доставкой", price: 2500, desc: "Сухая берёза, честный объём, привезём в день заказа по району.", contact: "+7 (902) 000-11-22", icon: "🪵", image_url: "", dealType: "Продам", tags: ["Дрова берёзовые", "Доставка по району"], created: 1735500000 },
       { id: "demo-2", category: "Путешествия и рыбалка", district: "Тасеевский район", place: "р. Усолка", title: "Заброска на рыбалку и аренда бани", price: 0, desc: "Доставка до таёжных стоянок на УАЗе, ночлег и баня на берегу.", contact: "@taiga_usolka", icon: "🎣", image_url: "", dealType: "Услуги", tags: ["Заброска на Усолку и Бирюсу"], created: 1735510000 },
       { id: "demo-3", category: "ЛПХ и продукты", district: "Дзержинский район", place: "с. Дзержинское", title: "Домашнее молоко, сметана и творог", price: 350, desc: "Свежая утренняя молочная продукция со своего подворья.", contact: "+7 (913) 000-33-44", icon: "🌾", image_url: "", dealType: "Продам", tags: ["Свежее / Своего хозяйства"], created: 1735520000 }
     ];
-    var selectedDistrict = "Все районы", selectedCategory = "Все рубрики", selectedSubQuery = "";
-    var hoveredMegaCat = CATEGORY_TREE[0].name, isModerator = false, modPassword = "";
-    var cascadePath = [], finalPostCategory = "Дрова и уголь", finalPostDeal = "Продам", finalPostTags = [];
+    var selectedDistrict = "Все районы", selectedCategory = "Все рубрики", selectedSubQuery = "", hoveredMegaCat = CATEGORY_TREE[0].name;
+    var isModerator = false, modPassword = "", cascadePath = [], finalPostCategory = "Дрова и уголь", finalPostDeal = "Продам", finalPostTags = [];
     var photoSlots = ["", "", ""], activeSlotIndex = 0, ads = [];
-
     function esc(s) { return String(s || "").replace(/[&<>"]/g, function(c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
     function escA(s) { return String(s || "").replace(/['"\\]/g, ""); }
     function fmtContact(raw) {
@@ -458,24 +416,78 @@
       document.getElementById("addModalTitle").textContent = "Новое объявление";
     }
     function renderCascadeColumns() {
-      var box = document.getElementById("cascadeColumns");
-      box.innerHTML = "";
+      var box = document.getElementById("cascadeColumns"); box.innerHTML = "";
       var items = POST_CASCADE_TREE;
       for (var lvl = 0; lvl <= cascadePath.length; lvl++) {
         if (!items || !items.length) break;
-        var col = document.createElement("div");
-        col.className = "cascade-col";
+        var col = document.createElement("div"); col.className = "cascade-col";
         (function(l, arr) {
           arr.forEach(function(node, idx) {
-            var btn = document.createElement("button");
-            btn.type = "button";
+            var btn = document.createElement("button"); btn.type = "button";
             btn.className = "cascade-item" + (cascadePath[l] === idx ? " selected" : "");
             btn.innerHTML = '<span>' + esc(node.label) + '</span><span class="cascade-arrow">›</span>';
             btn.onclick = function() {
               cascadePath = cascadePath.slice(0, l); cascadePath[l] = idx;
               renderCascadeColumns();
               if (!node.children || !node.children.length) finishCascadeSelection();
-               function setPricePreset(v, lbl) { document.getElementById("adPrice").value = v; document.getElementById("priceModeHint").textContent = "Выбрано: " + lbl; }
+            };
+            col.appendChild(btn);
+          });
+        })(lvl, items);
+        box.appendChild(col);
+        items = (cascadePath[lvl] !== undefined && items[cascadePath[lvl]]) ? items[cascadePath[lvl]].children : null;
+      }
+    }
+    function finishCascadeSelection() {
+      var list = POST_CASCADE_TREE, labels = [], cat = "Разное", deal = "Продам";
+      for (var i = 0; i < cascadePath.length; i++) {
+        var n = list[cascadePath[i]]; if (!n) break;
+        labels.push(n.label); if (n.category) cat = n.category; if (n.deal) deal = n.deal; list = n.children || [];
+      }
+      finalPostCategory = cat; finalPostDeal = deal;
+      finalPostTags = labels.slice(1).filter(function(l) { return l !== deal; });
+      document.getElementById("chosenPathText").textContent = labels.join(" › ");
+      document.getElementById("addModalTitle").textContent = labels[0] || "Новое объявление";
+      document.getElementById("cascadeStepBox").classList.add("hidden-block");
+      document.getElementById("fullAdForm").classList.remove("hidden-block");
+      var isJob = (deal === "Работа" || cat === "Работа"), isRealty = (cat === "Недвижимость"), isSrv = (deal === "Услуги" || cat === "Услуги" || cat === "Попутчики и доставка");
+      var showGoods = !(isJob || isSrv || isRealty);
+      document.getElementById("goodsParamsRow").classList.toggle("hidden-block", !showGoods);
+      document.getElementById("jobParamsRow").classList.toggle("hidden-block", !isJob);
+      document.getElementById("realtyParamsBlock").classList.toggle("hidden-block", !isRealty);
+      if (showGoods) {
+        var cGrp = document.getElementById("goodsCondGroup"), cLbl = document.getElementById("goodsCondLabel"), cSel = document.getElementById("adCondition");
+        cSel.innerHTML = "";
+        if (cat === "Дрова и уголь") cGrp.classList.add("hidden-block");
+        else if (cat === "ЛПХ и продукты") {
+          cGrp.classList.remove("hidden-block"); cLbl.textContent = "Происхождение";
+          ["Не указывать", "Своего хозяйства / Домашнее", "Дикоросы / Сбор в тайге", "Фермерское"].forEach(function(o) { cSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
+        } else {
+          cGrp.classList.remove("hidden-block"); cLbl.textContent = "Состояние / Характеристика";
+          ["Не указывать", "Новое", "Б/у в отличном состоянии", "Б/у рабочее"].forEach(function(o) { cSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
+        }
+      }
+      if (isRealty) {
+        var sub = labels[1] || "", isLand = (sub === "Земельные участки"), isGC = (sub === "Гаражи и машиноместа" || sub === "Коммерческая недвижимость");
+        document.getElementById("realtyRoomsRow").classList.toggle("hidden-block", isLand || isGC);
+        document.getElementById("realtyAreaLabel").textContent = isLand ? "Площадь участка (соток)" : "Общая площадь (м²)";
+        document.getElementById("adRealtyArea").placeholder = isLand ? "Например: 10" : "Например: 54";
+        var eLbl = document.getElementById("realtyExtraLabel"), eSel = document.getElementById("adRealtyRepair"), opts = ["Не указывать"];
+        eSel.innerHTML = "";
+        if (isLand) { eLbl.textContent = "Категория земель"; opts = opts.concat(["ИЖС (под строительство дома)", "ЛПХ (личное подсобное хозяйство)", "СНТ / ДНП (дача, садоводство)", "Земли сельхозназначения / Пай"]); }
+        else if (sub === "Гаражи и машиноместа") { eLbl.textContent = "Тип гаража"; opts = opts.concat(["Капитальный (кирпич / блок)", "Металлический", "Деревянный", "Машиноместо / Навес"]); }
+        else if (sub === "Коммерческая недвижимость") { eLbl.textContent = "Назначение помещения"; opts = opts.concat(["Свободного назначения", "Торговое помещение", "Склад / Производство / База", "Офис"]); }
+        else { eLbl.textContent = "Ремонт / Состояние"; opts = opts.concat(["Косметический ремонт", "Евроремонт", "Требует ремонта", "Без отделки"]); }
+        opts.forEach(function(o) { eSel.add(new Option(o, o === "Не указывать" ? "" : o)); });
+      }
+      document.getElementById("freePresetBtn").classList.toggle("hidden-block", isJob || isRealty);
+      document.getElementById("sec2Title").textContent = isJob ? "1. Условия работы и описание" : (isRealty ? "1. Параметры объекта и описание" : "1. Внешний вид и описание");
+      document.getElementById("sec3Title").textContent = isJob ? "2. Зарплата" : "2. Цена";
+      document.getElementById("priceLabel").textContent = isJob ? "Зарплата в рублях" : "Стоимость в рублях";
+      document.getElementById("sec4Title").textContent = isJob ? "3. Место работы" : (isRealty ? "3. Адрес объекта" : "3. Место сделки");
+      if (deal === "Отдам даром") setPricePreset(0, "Бесплатно");
+    }
+    function setPricePreset(v, lbl) { document.getElementById("adPrice").value = v; document.getElementById("priceModeHint").textContent = "Выбрано: " + lbl; }
     function triggerSlotUpload(i) { activeSlotIndex = i; document.getElementById("multiPhotoInput").click(); }
     function compressImageFile(file, maxS, q) {
       return new Promise(function(res, rej) {
