@@ -475,7 +475,6 @@
               cascadePath = cascadePath.slice(0, l); cascadePath[l] = idx;
               renderCascadeColumns();
               if (!node.children || !node.children.length) finishCascadeSelection();
-            };
                function setPricePreset(v, lbl) { document.getElementById("adPrice").value = v; document.getElementById("priceModeHint").textContent = "Выбрано: " + lbl; }
     function triggerSlotUpload(i) { activeSlotIndex = i; document.getElementById("multiPhotoInput").click(); }
     function compressImageFile(file, maxS, q) {
